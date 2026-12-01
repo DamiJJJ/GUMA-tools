@@ -12,9 +12,18 @@
 //   category group label shown as a chip in the results list
 //   icon     assets/*.png shown next to the result, or null for a glyph
 //   status   "available" | "soon"
-//   summary  one sentence, mirrors the index.html tile description
+//   summary  one sentence in Polish, mirrors the index.html tile description
 //   aliases  other names people type for this tool - tool level only
 //            (form fields and document wording are deliberately out of scope)
+//   about    optional "?" hint (<guma-about> in js/components.js), shown on
+//            the index tile and next to the page title. Written in Polish for
+//            the community the app serves; tool, document, section and field
+//            names stay in English, as they appear on the generated output:
+//              who      who uses it (agencies / roles)
+//              when     the situation it is made for
+//              where    where the finished document goes
+//              contains string[] - what goes into it, one line per item
+//            Not searched - the matcher only reads the fields above.
 //
 // The shape is plain JSON on purpose: it can be dumped to a search-index.json
 // and handed to an AI agent as a tool manifest, or embedded into a vector
@@ -33,8 +42,20 @@ window.GUMA_SEARCH_INDEX = [
     category: "Card Generators",
     icon: "assets/policeman.svg",
     status: "available",
-    summary: "Generate your own officer card with personal details, faction data and generated preview.",
+    summary: "Generator karty oficera z danymi osobowymi, danymi frakcji, stopniami, wypłatami.",
     aliases: ["police card", "id card", "badge", "lspd", "lssd", "bcso", "sahp", "sadcr", "corrections"],
+    about: {
+      who: "Oficerów LSPD, LSSD, BCSO, SAHP, SADCR i każdej innej frakcji porządkowej.",
+      when: "Gdy tworzysz nową postać do frakcji albo gdy postać awansowała lub zmieniła jednostkę.",
+      where: "Na profilu postaci na Discordzie lub forum frakcji, w opisie historii postaci albo gdziekolwiek w grze.",
+      contains: [
+        "Karta postaci jako obrazek PNG z logo frakcji lub własnym",
+        "Stopień, numer odznaki, numer służbowy, jednostka i rok przyjęcia",
+        "Rysopis: wiek, płeć, pochodzenie, wzrost i waga",
+        "Zarobki: pensja, nadgodziny, dodatki, ubezpieczenie i emerytura",
+        "Zdjęcie postaci dopasowane do ramki",
+      ],
+    },
   },
   {
     id: "firefighter",
@@ -43,8 +64,20 @@ window.GUMA_SEARCH_INDEX = [
     category: "Card Generators",
     icon: "assets/firefighter.svg",
     status: "available",
-    summary: "Generate your own firefighter card with personal details, faction data and generated preview.",
+    summary: "Generator karty strażaka z danymi osobowymi, danymi frakcji, stopniami, wypłatami.",
     aliases: ["fire card", "paramedic card", "lsfd", "lscofd", "ems"],
+    about: {
+      who: "Strażaków i ratowników LSFD, LSCoFD lub każdej innej frakcji związanej z ratownictwem.",
+      when: "Gdy tworzysz nową postać do frakcji albo gdy postać awansowała lub zmieniła jednostkę.",
+      where: "Na profilu postaci na Discordzie lub forum frakcji, w opisie historii postaci albo gdziekolwiek w grze.",
+      contains: [
+        "Karta strażaka jako obrazek PNG z logo frakcji lub własnym",
+        "Stopień, numer odznaki, numer służbowy, remiza i rok przyjęcia",
+        "Rysopis: wiek, płeć, pochodzenie, wzrost i waga",
+        "Zarobki: pensja, nadgodziny, dodatki, ubezpieczenie i emerytura",
+        "Zdjęcie postaci dopasowane do ramki",
+      ],
+    },
   },
   {
     id: "business_card",
@@ -53,8 +86,20 @@ window.GUMA_SEARCH_INDEX = [
     category: "Card Generators",
     icon: "assets/business_card.svg",
     status: "available",
-    summary: "Universal business card generator for LEA, Fire, civilians and business owners.",
+    summary: "Generator wizytówek dla służb porządkowych, straży, cywilów i właścicieli biznesów.",
     aliases: ["contact card", "civilian card", "company card", "visit card"],
+    about: {
+      who: "Każdego, kto chce przygotować wizytówkę dla swojej postaci policjanta, detektywa, strażaka, prawnika czy właściciela biznesu.",
+      when: "Zawsze, gdy postać chce zostawić komuś kontakt: na miejscu zdarzenia, na spotkaniu, evencie czy otwarciu biznesu.",
+      where: "Wręczyć w grze, wrzucić na kanały frakcji lub biznesu na Discordzie, do ogłoszeń i profili na forum.",
+      contains: [
+        "Wizytówka PNG w jednym z dwóch układów",
+        "Imię i nazwisko, tytuł, stopień i funkcja",
+        "Telefon, komórka, telefon dla niesłyszących i e-mail",
+        "Adres biura, posterunku lub firmy",
+        "Nagłówek, motto i stopka z logo lub własną grafiką",
+      ],
+    },
   },
   {
     id: "personnel",
@@ -63,8 +108,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "Card Generators",
     icon: "assets/file.png",
     status: "available",
-    summary: "Generate an official-style employee personnel file with commendations, disciplinary records, training history and more.",
+    summary: "Generator oficjalnych akt osobowych pracownika z wyróżnieniami, karami dyscyplinarnymi, historią szkoleń i nie tylko.",
     aliases: ["employee file", "service record", "hr file", "personnel record"],
+    about: {
+      who: "Graczy chcących rozszerzyć historię swojej postaci.",
+      when: "Gdy tworzysz nową postać do frakcji albo gdy postać awansowała lub zmieniła jednostkę lub gdy chcesz rozszerzyć jej historię.",
+      where: "Na profilu postaci na Discordzie lub forum frakcji, w opisie historii postaci albo gdziekolwiek w grze.",
+      contains: [
+        "Poufne akta osobowe z nazwą agencji w nagłówku",
+        "Dane osobowe, adres, status i poziom dostępu do informacji niejawnych",
+        "Frekwencja: dni służby, spóźnienia i zwolnienia lekarskie",
+        "Wynik sprawdzenia przeszłości przy przyjęciu",
+        "Szkolenia, pochwały i kary dyscyplinarne",
+        "Notatki o postaci",
+      ],
+    },
   },
 
   // ── Report Generators: Police ───────────────────────────────────
@@ -75,8 +133,20 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/shooting.png",
     status: "available",
-    summary: "Officer-involved firearm discharge investigation generator with structured report workflow.",
+    summary: "Generator raportu z dochodzenia w sprawie oddania strzału przez funkcjonariusza.",
     aliases: ["ois", "officer involved shooting", "weapon discharge", "gun"],
+    about: {
+      who: "Sierżanta lub detektywa prowadzącego sprawę, na podstawie relacji funkcjonariuszy biorących udział w zdarzeniu.",
+      when: "Po oddaniu strzału przez oficera: niezamierzony strzał (taktyczny lub nietaktyczny), strzał do zwierzęcia lub strzał ostrzegawczy.",
+      where: "W przypadku śledztwa dot. użycia śmiercionośnej broni przez oficera. Notatkę można umieścić na Discordzie lub w MDT na serwerze.",
+      contains: [
+        "Raport na wzór formularza policji z Los Angeles",
+        "Rodzaj zdarzenia: przypadkowy strzał, strzał do zwierzęcia lub ostrzegawczy",
+        "Numery sprawy",
+        "Data, godzina, miejsce i rejon zdarzenia",
+        "Oficerowie zaangażowani, oficerowie świadkowie i świadkowie cywilni",
+      ],
+    },
   },
   {
     id: "traffic",
@@ -85,8 +155,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/collision.png",
     status: "available",
-    summary: "Report generator for traffic collisions investigations with structured report workflow.",
+    summary: "Generator raportu z kolizji drogowej.",
     aliases: ["crash", "accident", "car accident", "tc"],
+    about: {
+      who: "Oficerów patrolu lub drogówki obsługujących kolizję, zwykle LSPD, LSSD, BCSO lub SAHP.",
+      when: "Po każdej kolizji drogowej, do której została zadysponowana jednostka.",
+      where: "W MDT lub kanale do raportów na Discordzie, a na prośbę także dla uczestników i ubezpieczycieli.",
+      contains: [
+        "Raport na wzór formularza kalifornijskiej drogówki",
+        "Numery raportu, rejon i data zdarzenia",
+        "Miejsce kolizji: ulica, skrzyżowanie lub odległość od niego",
+        "Okoliczności, liczba rannych i zabitych, holowanie",
+        "Uczestnicy: kierowcy, piesi, rowerzyści i pojazdy",
+        "Podpisy sporządzającego i sprawdzającego",
+      ],
+    },
   },
   {
     id: "arrest",
@@ -95,8 +178,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/arrest.png",
     status: "available",
-    summary: "Report generator for arrest documentation and booking input forms with structured workflow.",
+    summary: "Generator raportu z zatrzymania i formularzy bookingu.",
     aliases: ["booking", "custody", "charges", "detention"],
+    about: {
+      who: "Oficera lub oficerów dokonujący aresztowania, w dowolnej frakcji porządkowej.",
+      when: "Za każdym razem, gdy osoba zostaje aresztowana i przeprowadzany jest jej booking, zanim sprawa trafi do sądu lub prokuratora.",
+      where: "W MDT lub na kanale aresztowań / bookingu na Discordzie, również do akt sprawy i dokumentów sądowych.",
+      contains: [
+        "Raport na wzór formularza aresztowania policji z Los Angeles",
+        "Numery aresztu, sprawy i zgłoszenia",
+        "Dane zatrzymanego: nazwisko, płeć, data urodzenia, adres i telefon",
+        "Data, godzina i miejsce zatrzymania oraz areszt, do którego trafił",
+        "Główny zarzut",
+        "Oficerowie dokonujący zatrzymania",
+      ],
+    },
   },
   {
     id: "investigative",
@@ -105,8 +201,22 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/investigation.png",
     status: "available",
-    summary: "Two-page investigative report with combined crime, evidence and arrest sections.",
+    summary: "Generator dwustronicowego raportu z dochodzenia, łączącego sekcje przestępstwa, dowodów i zatrzymania.",
     aliases: ["investigation", "detective", "crime report", "evidence"],
+    about: {
+      who: "Detektywów i oficerów prowadzących dochodzenie w sprawie karnej, od włamania po zabójstwo.",
+      when: "Gdy przestępstwo wymaga pełnego dochodzenia: ofiara, podejrzani, dowody i ewentualne zatrzymanie w jednym dokumencie.",
+      where: "Do akt sprawy w MDT lub na kanałach dot. śledztw na Discordzie, a potem również w paczce do prokuratury czy jako dowód w sądzie.",
+      contains: [
+        "Dwie strony: przestępstwo z dowodami oraz zatrzymanie",
+        "Rodzaj przestępstwa i numery sprawy",
+        "Ocena, czy sprawa ma szansę na wyjaśnienie",
+        "Ofiara, sposób działania sprawcy, podejrzani i ich pojazd",
+        "Spis dowodów i opis zdarzenia",
+        "Zatrzymany, zarzuty, pouczenie o prawach i sąd",
+        "Podpisy zatwierdzających",
+      ],
+    },
   },
   {
     id: "evaluation",
@@ -115,8 +225,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/evaluation.svg",
     status: "available",
-    summary: "Weekly evaluation report for probationary officers, rated by their Field Training Officer.",
+    summary: "Generator cotygodniowej oceny funkcjonariusza na okresie próbnym, wystawianej przez jego Field Training Officera.",
     aliases: ["fto", "probation", "recruit", "rookie", "training", "ppo", "weekly evaluation"],
+    about: {
+      who: "FTO i sierżantów oceniających rekrutów po okresie próbnym.",
+      when: "Przeprowadzając egzamin kwalifikujący danego oficera lub robiąc cotygodniowe sprawdzenie.",
+      where: "W MDT, na forum lub na Discordzie w kanałach dot. szkoleń i egzaminów dla rekrutów.",
+      contains: [
+        "Cotygodniowy arkusz oceny oficera na okresie próbnym",
+        "Dane oficera, zmiana i okres oceny",
+        "Oceny w skali 1-4: wygląd, postawa, wiedza, praca w terenie i kontakt z ludźmi",
+        "Podsumowanie tygodnia",
+        "Czas i temat dodatkowego szkolenia",
+        "Podpisy opiekuna szkoleniowego, oficera i przełożonych",
+      ],
+    },
   },
   {
     id: "pursuit",
@@ -125,8 +248,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/pursuit.svg",
     status: "available",
-    summary: "Vehicle pursuit report generator with unit classification reviews and findings receipts.",
+    summary: "Generator raportu z pościgu z przeglądem klasyfikacji jednostek i potwierdzeniami ustaleń (Findings Receipt).",
     aliases: ["pursuit", "chase", "vpr", "pit", "tdd", "spike strip", "air unit", "findings receipt"],
+    about: {
+      who: "Jednostek prowadzących pościg lub nadzorujących go przełożonych, z udziałem wszystkich jednostek, które w nim uczestniczyły.",
+      when: "Po każdym pościgu, niezależnie od tego, jak się skończył: zatrzymaniem, zgubieniem podejrzanego, kolizją czy terminacją.",
+      where: "Do przeglądu pościgów w departamencie, w MDT lub na kanale na Discordzie czy forum.",
+      contains: [
+        "Pakiet dokumentów z pościgu, każdą stronę dodajesz lub pomijasz",
+        "Czas, dystans, prędkości, miejsce, kolizje i ranni",
+        "Sposób zatrzymania auta: wypchnięcie radiowozem, kolczatka, śmigłowiec",
+        "Jednostki biorące udział, pojazd podejrzanego i zarzut",
+        "Ocena udziału każdej jednostki przez przełożonych",
+        "Potwierdzenie zapoznania się z wynikami, omówienie i podpisy",
+      ],
+    },
   },
   {
     id: "uof",
@@ -135,8 +271,19 @@ window.GUMA_SEARCH_INDEX = [
     category: "Police Reports",
     icon: "assets/use_of_force.svg",
     status: "available",
-    summary: "Three-page non-categorical use of force report with a front / back body diagram for TASER and beanbag hits.",
+    summary: "Generator trzystronicowego raportu z niekategorycznego użycia siły z diagramem ciała przód / tył do trafień z TASERA i beanbaga.",
     aliases: ["uof", "ncuof", "use of force", "force", "taser", "beanbag", "less lethal", "pepper spray", "oc spray", "body diagram"],
+    about: {
+      who: "Oficera, który użył siły nieśmiercionośnej oraz przełożonego badającego zdarzenie w dowolnej frakcji porządkowej.",
+      when: "Po użyciu siły nieśmiercionośnej, czyli: obezwładnienia, TASER-a, beanbag-a, gazu pieprzowego lub innych środków nieśmiercionośnych.",
+      where: "W przypadku śledztwa dot. użycia nieśmiercionośnej siły przez oficera. Notatkę można umieścić na Discordzie lub w MDT na serwerze.",
+      contains: [
+        "Trzy strony raportu z użycia siły bez broni palnej",
+        "Strona 1: zdarzenie, podejrzany, oficerowie i świadkowie",
+        "Strona 2: rodzaj użytej siły i diagram ciała z zaznaczonymi trafieniami",
+        "Strona 3: opis zdarzenia i dochodzenie przełożonego",
+      ],
+    },
   },
 
   // ── Report Generators: Fire / Medical ───────────────────────────
@@ -147,8 +294,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "Fire / Medical",
     icon: "assets/hospital.png",
     status: "available",
-    summary: "Report generator for EMS prehospital care documentation with structured report workflow.",
+    summary: "Generator raportu z medycznych działań ratowniczych (EMS) przed przyjęciem do szpitala.",
     aliases: ["pcr", "ems report", "medical report", "patient care", "ambulance"],
+    about: {
+      who: "Ratowników medycznych LSFD, LSCoFD lub prywatnej firmy ambulansowej.",
+      when: "Przy każdym wyjeździe zespołu, niezależnie od tego, czy pacjent jest transportowany, opatrzony na miejscu, czy odmawia pomocy.",
+      where: "Przekazać w szpitalu razem z pacjentem i złożyć na kanale raportów EMS departamentu lub w MDT.",
+      contains: [
+        "Karta wyjazdu zespołu ratownictwa medycznego",
+        "Numery raportu, jednostka, karetka i remiza",
+        "Poziom opieki: podstawowy lub zaawansowany",
+        "Rodzaj zgłoszenia, dojazd, opóźnienia i transport",
+        "Czasy od zgłoszenia 911 do powrotu do gotowości",
+        "Wynik interwencji, miejsce zdarzenia i stan licznika karetki",
+      ],
+    },
   },
   {
     id: "fire_inspection",
@@ -157,8 +317,22 @@ window.GUMA_SEARCH_INDEX = [
     category: "Fire / Medical",
     icon: "assets/extinguisher.png",
     status: "available",
-    summary: "Official fire code inspection report with a violation checklist, re-inspection date and inspector sign-off.",
+    summary: "Generator oficjalnego raportu z kontroli przeciwpożarowej z listą naruszeń, terminem ponownej kontroli i podpisem inspektora.",
     aliases: ["fire code", "inspection", "fire marshal", "fire prevention", "violation notice", "code enforcement", "lscofd", "lsfd"],
+    about: {
+      who: "Inspektorów przeciwpożarowych i funkcjonariuszy prewencji LSFD lub LSCoFD.",
+      when: "Podczas rutynowej lub interwencyjnej (po skardze) kontroli przepisów przeciwpożarowych w firmie lub budynku.",
+      where:
+        "W grze - przekazać właścicielowi, sądowi czy innej instytucji oraz zachować w MDT lub na Discordzie w przypadku prowadzenia księgi kontroli przeciwpożarowych.",
+      contains: [
+        "Zawiadomienie z kontroli przeciwpożarowej",
+        "Firma, adres, osoba odpowiedzialna i telefony",
+        "Przeznaczenie i konstrukcja budynku, powierzchnia",
+        "Lista naruszeń: ewakuacja, czujniki dymu, elektryka, gaśnice i inne",
+        "Termin ponownej kontroli",
+        "Dane i podpis inspektora",
+      ],
+    },
   },
 
   // ── In-Game Generators ──────────────────────────────────────────
@@ -169,8 +343,22 @@ window.GUMA_SEARCH_INDEX = [
     category: "In-Game Generators",
     icon: "assets/wanted.svg",
     status: "available",
-    summary: "Wanted, BOLO and missing person posters in a modern bulletin or classic flyer layout, ready for in-game boards and Discord.",
+    summary: "Generator plakatów Wanted, BOLO i zaginionych osób w układzie biuletynu lub klasycznej ulotki, gotowych na tablice w grze i Discorda.",
     aliases: ["wanted", "poszukiwany", "list gończy", "bolo", "person of interest", "missing person", "most wanted", "fugitive", "bulletin", "flyer"],
+    about: {
+      who: "Detektywów, oficerów i rzeczników prasowych dowolnej frakcji porządkowej, albo bliskich szukających zaginionej osoby.",
+      when: "Gdy za podejrzanym wystawiono nakaz, trzeba zidentyfikować osobę, której szuka policja, albo ktoś zaginął.",
+      where: "Na tablicach w grze i na posterunkach, na publicznym Discordzie lub forum departamentu i w mediach społecznościowych w grze.",
+      contains: [
+        "Plakat w układzie biuletynu lub klasycznej ulotki",
+        "Poszukiwany lub zaginiony, z własnym nagłówkiem",
+        "Numery ogłoszenia, sprawy i nakazu",
+        "Zdjęcie, pseudonim i rysopis",
+        "Gdzie i kiedy ostatnio widziany, w co ubrany, jakim autem",
+        "Za co poszukiwany, kaucja, nagroda i numer do zgłoszeń",
+        "Pieczątka po zamknięciu sprawy, np. ujęty lub odnaleziony",
+      ],
+    },
   },
   {
     id: "bolo",
@@ -179,8 +367,21 @@ window.GUMA_SEARCH_INDEX = [
     category: "In-Game Generators",
     icon: "assets/bolo.svg",
     status: "available",
-    summary: "Roll call BOLO board with up to 14 subjects: mugshots, SSN, DOB, reason, red tags and a strike-through for subjects in custody.",
+    summary:
+      "Generator tablicy BOLO na odprawę z maksymalnie 14 osobami: zdjęcia, SSN, data urodzenia, powód, czerwone oznaczenia i przekreślenie zatrzymanych.",
     aliases: ["bolo", "be on the lookout", "roll call", "briefing", "odprawa", "lookout board", "suspects", "mugshot board"],
+    about: {
+      who: "Dowódców zmian, sierżantów i detektywów prowadzących odprawy.",
+      when: "Na odprawie (roll-call) przed zmianą, żeby pokazać wszystkie osoby, na które patrol ma zwracać uwagę.",
+      where: "Pokazywana na odprawie w grze, w formie screena na telewizorze lub tablicy, wrzucana na kanał odpraw lub BOLO departamentu.",
+      contains: [
+        "Tablica osób poszukiwanych do pokazania na odprawie",
+        "Do 14 osób ze zdjęciem, numerem ubezpieczenia, datą urodzenia i powodem",
+        "Czerwone etykiety, np. uzbrojony i niebezpieczny",
+        "Przekreślenie osób już zatrzymanych",
+        "Nagłówek, data, logo i cytat na zakończenie",
+      ],
+    },
   },
   {
     id: "chardesc",
@@ -189,8 +390,19 @@ window.GUMA_SEARCH_INDEX = [
     category: "In-Game Generators",
     icon: "assets/character.svg",
     status: "available",
-    summary: "Write your character's /description with FiveM colour and style codes, preview it live on a character mannequin and copy the game-ready command.",
+    summary: "Generator /description postaci z kodami kolorów i stylów FiveM, podglądem na żywo na manekinie i gotową komendą do skopiowania.",
     aliases: ["description", "desc", "opis", "fivem description", "text formatting", "character card", "rp description"],
+    about: {
+      who: "Każdego gracza FiveM, cywila czy członka frakcji.",
+      when: "Przy tworzeniu postaci albo gdy zmienia się jej wygląd: nowe ubranie, rana, tatuaż, mundur, zapach.",
+      where: "Wklejany na czat w grze jako komenda /description, żeby inni gracze mogli go przeczytać w trakcie gry.",
+      contains: [
+        "Edytor opisu postaci do komendy /description",
+        "Kolory i pogrubienia wybierane z listy",
+        "Podgląd na żywo na manekinie postaci",
+        "Gotowa komenda do skopiowania jednym kliknięciem",
+      ],
+    },
   },
 
   // ── Image Tools ─────────────────────────────────────────────────
@@ -201,8 +413,20 @@ window.GUMA_SEARCH_INDEX = [
     category: "Image Tools",
     icon: "assets/bodycam.png",
     status: "available",
-    summary: "Stamp a body-worn camera HUD onto a game screenshot: timestamp, agency logo, REC counter and camera-grade image effects.",
+    summary: "Generator nakładki kamery nasobnej na screena z gry: znacznik czasu, logo agencji, licznik REC i efekty obrazu jak z prawdziwej kamery.",
     aliases: ["bwc", "body worn camera", "hud", "screenshot overlay", "axon"],
+    about: {
+      who: "Funkcjonariuszy i graczy, którzy wrzucają screeny ze scen jako dowód albo do opowiedzenia historii lub pokazania klimatycznego screena.",
+      when: "Gdy screen ma wyglądać jak nagranie z kamery nasobnej: dowód w raporcie, relacja ze sceny, post w mediach społecznościowych.",
+      where: "W raportach i aktach spraw albo wrzucić na Discorda departamentu czy serwera, na forum i do mediów społecznościowych.",
+      contains: [
+        "Nakładka, dzięki której screen wygląda jak nagranie z kamery na mundurze",
+        "Data, godzina i czas nagrania",
+        "Logo kamery i agencji, numer oficera",
+        "Wskaźnik nagrywania i bateria, przesuwane na obrazie",
+        "Efekty obrazu jak z prawdziwej kamery",
+      ],
+    },
   },
 
   // ── Pages ───────────────────────────────────────────────────────
@@ -213,7 +437,7 @@ window.GUMA_SEARCH_INDEX = [
     category: "Pages",
     icon: "assets/logo_short.png",
     status: "available",
-    summary: "All card generators, report generators and image tools in one place.",
+    summary: "Wszystkie generatory kart, raportów i narzędzia do obrazów w jednym miejscu.",
     aliases: ["index", "start", "main page", "dashboard"],
   },
   {
@@ -223,7 +447,7 @@ window.GUMA_SEARCH_INDEX = [
     category: "Pages",
     icon: null,
     status: "available",
-    summary: "What GUMA Tools is, who makes it and how to get in touch.",
+    summary: "Czym jest GUMA Tools, kto je tworzy i jak się skontaktować.",
     aliases: ["contact", "author", "changelog", "info"],
   },
 ];

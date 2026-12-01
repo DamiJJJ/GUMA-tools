@@ -2035,6 +2035,67 @@
                border-guma-l-border text-guma-l-muted/80
                dark:border-guma-border dark:text-guma-muted/70 sm:flex;
       }
+
+      /* ─── About this tool ("?" hint, <guma-about>) ─── */
+      /* The "?" trigger. Muted until hovered, so seventeen of them on the
+         index do not compete with the tile titles. */
+      .guma-about-btn {
+        @apply inline-flex shrink-0 items-center justify-center rounded-full border font-sans font-black
+               leading-none tracking-normal transition cursor-help
+               border-guma-l-border-2 bg-guma-l-panel text-guma-l-muted
+               hover:border-guma-l-gold hover:text-guma-l-gold
+               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guma-l-gold
+               dark:border-guma-border-2 dark:bg-guma-panel dark:text-guma-muted
+               dark:hover:border-guma-gold dark:hover:text-guma-gold dark:focus-visible:ring-guma-gold;
+      }
+      /* Bottom-right of the tile: the top-right corner belongs to the
+         Hot / Popular pill, and the bottom row is kept free for the status
+         pill on the left (see .guma-card > div::after). */
+      .guma-about-btn-tile {
+        @apply absolute bottom-5 right-5 z-10 h-7 w-7 text-sm;
+      }
+      .guma-about-btn-title {
+        @apply relative -top-0.5 ml-3 h-7 w-7 align-middle text-sm md:h-8 md:w-8 md:text-base;
+      }
+
+      /* Placed by JS (fixed left/top next to the "?"). Above the export
+         preview (z-60), below the search palette (z-80). */
+      .guma-about-hint {
+        @apply invisible fixed z-[70] w-[24rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border p-4
+               text-left normal-case tracking-normal opacity-0 transition-opacity duration-150
+               border-guma-l-border bg-guma-l-panel text-guma-l-text shadow-panel-light
+               dark:border-guma-border dark:bg-guma-panel dark:text-guma-text dark:shadow-panel;
+      }
+      .guma-about-hint.is-open {
+        @apply visible opacity-100;
+      }
+      .guma-about-title {
+        @apply mb-3 border-b pb-2 text-xs font-black uppercase tracking-[0.14em]
+               border-guma-l-border text-guma-l-gold
+               dark:border-guma-border dark:text-guma-gold;
+      }
+      .guma-about-row {
+        @apply flex gap-2.5;
+      }
+      .guma-about-row + .guma-about-row {
+        @apply mt-2.5;
+      }
+      .guma-about-row-icon {
+        @apply mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border
+               border-guma-l-border bg-guma-l-panel-2 text-guma-l-gold
+               dark:border-guma-border dark:bg-guma-panel-2 dark:text-guma-gold;
+      }
+      .guma-about-label {
+        @apply text-[10px] font-bold uppercase tracking-[0.16em] text-guma-l-gold dark:text-guma-gold;
+      }
+      .guma-about-text {
+        @apply text-xs leading-5 text-guma-l-text dark:text-guma-text;
+      }
+      .guma-about-list {
+        @apply mt-1 list-disc space-y-0.5 pl-4 text-xs leading-5
+               text-guma-l-text marker:text-guma-l-gold
+               dark:text-guma-text dark:marker:text-guma-gold;
+      }
     }
 
     @layer utilities {

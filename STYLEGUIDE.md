@@ -54,9 +54,10 @@ Generated from the code. Regenerate with `/styleguide`.
     ├── guma-styles.js          # @layer base/components/utilities rules
     ├── components.js           # <guma-header>, <guma-footer>, <guma-search>,
     │                           # <guma-history-drawer>, <guma-draft-banner>,
-    │                           # <guma-preview-modal>, <guma-logo>;
+    │                           # <guma-preview-modal>, <guma-logo>, <guma-about>;
     │                           # registers sw.js
     ├── search-index.js         # GUMA_SEARCH_INDEX - every tool, for the search palette
+    │                           # and the "?" about hints
     ├── animations.js           # scroll reveal + tile stagger
     ├── counters.js             # Supabase visit/download counters + Hot/Popular flags
     ├── latest-video.js         # GumaLatestVideo - "Latest Video" tile on the index
@@ -198,7 +199,12 @@ before `js/components.js` - see the notes below.)
 
 - `<!doctype html>` lowercase.
 - `<html lang="en" class="h-full">` - the UI is in English even though the team
-  works in PL. `about.html` is the exception: its copy is Polish.
+  works in PL. Exceptions with Polish copy: `about.html`, the index tile
+  descriptions (`<p class="guma-card-desc" lang="pl">`, mirrored by `summary`
+  in `js/search-index.js`) and the "?" about hints (`about` in the same file,
+  drawn by `<guma-about>` with `lang="pl"`). In those, write Polish sentences
+  but keep tool, document, section and field names in English, as they appear
+  on the generated output. The output itself is always English.
 - File naming: `snake_case.html` at repo root.
 - Body uses Tailwind utilities plus an optional `theme-*` accent class:
   `<body class="theme-navy-soft flex min-h-full flex-col">`.
@@ -364,7 +370,7 @@ of forking a per-page variant.
 | `history-wiring.js` | `GumaHistoryWiring` | `register`, `save`, `buildFaction`, `setVal`, `setChecked` |
 | `guma-draft.js` | `GumaDraft` | `attach` (called by `register`), `restore`, `discard` - autosaved form draft |
 | `canvas-zoom.js` | `GumaCanvasZoom` | `create()` -> `attach({ canvas, wrap, control })`, `refresh()` |
-| `search-index.js` | `GUMA_SEARCH_INDEX` | plain-JSON list of every tool, read by `<guma-search>` |
+| `search-index.js` | `GUMA_SEARCH_INDEX` | plain-JSON list of every tool, read by `<guma-search>`; its `about` field feeds the "?" hint on index tiles and page titles (`<guma-about>`, wired automatically by `components.js`) |
 | `counters.js` | `GumaCounters` | Supabase counters, `initDownloadCounter`, `applyHotFlags` |
 | `random-character.js` | `randomizeCharacter(generatorKey)` | shared form filler |
 | `tire-spin.js` | `GumaTireSpin` | side-view branded tire drawn in code, posed per frame by `draw(angle, rps)` |
@@ -608,7 +614,9 @@ copy it. Paired HTML pages stay `snake_case.html` regardless.
    the Hot/Popular flags. Add the same `data-generator-key` to its `index.html`
    tile, and add that key to `GUMA_NEW_GENERATORS` (reset the list when
    `GUMA_VERSION` is bumped). Add an entry to `js/search-index.js` too (`id` =
-   the same key), or the page is missing from the search palette.
+   the same key), or the page is missing from the search palette. Give it an
+   `about` block (who / when / where / contains, in Polish) and the "?" hint
+   appears on its tile and next to its `h1.guma-page-title` by itself.
 7. Wire **Saved Cards / Reports** (see below): page-specific `serialize` /
    `hydrate` / `buildLabel` (+ `buildFaction`), one `GumaHistoryWiring.register`,
    `await GumaHistoryWiring.save(canvas)` in the download and copy paths, and the

@@ -1826,6 +1826,214 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// ── ABOUT THIS TOOL ("?" hint) ───────────────────────────────────
+// Who uses a tool, when, where the result goes and what is in it. The text
+// lives in the `about` field of js/search-index.js; this section only draws
+// it (in Polish, see the schema there). A "?" button goes on every index
+// tile and next to the page title of the tool's own page. Hovering or
+// focusing it shows one shared <guma-about> hint next to it; a tap opens it
+// on touch screens. The app is desktop first, so the hint is sized for a
+// pointer and only kept usable on a phone.
+const ABOUT_ROWS = [
+  { key: "who", label: "Dla kogo?", icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+  { key: "when", label: "Kiedy?", icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+  { key: "where", label: "Gdzie można użyć?", icon: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>' },
+];
+const ABOUT_SHOW_DELAY = 150; // ms - sweeping the pointer across tiles must not flash hints
+const ABOUT_HIDE_DELAY = 120; // ms - time to move the pointer from the "?" onto the hint
+const ABOUT_GAP = 8; // px between the "?" and the hint
+const ABOUT_EDGE = 16; // px kept free at the viewport edges
+
+// Escapes index text for innerHTML - it is our own data, but an apostrophe
+// or an ampersand must still come out as text.
+function _aboutEsc(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function _aboutSvg(paths, size) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+class GumaAboutHint extends HTMLElement {
+  connectedCallback() {
+    this.id = "gumaAboutHint";
+    this.setAttribute("role", "tooltip");
+    this.lang = "pl"; // the hint text is Polish, the rest of the page English
+    this.className = "guma-about-hint";
+    this._anchor = null;
+    this._timer = 0;
+
+    // The pointer may cross over to the hint (to read or select text) without
+    // it closing under it.
+    this.addEventListener("pointerenter", () => clearTimeout(this._timer));
+    this.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") this.hideSoon();
+    });
+    this._onDocKey = (e) => {
+      if (e.key === "Escape" && this._anchor) this.hide();
+    };
+    // A tap anywhere else closes a hint opened by a tap.
+    this._onDocDown = (e) => {
+      if (this._anchor && !this.contains(e.target) && !this._anchor.contains(e.target)) this.hide();
+    };
+    // Fixed position goes stale on scroll, and following it is not worth it.
+    this._onScroll = () => this._anchor && this.hide();
+    document.addEventListener("keydown", this._onDocKey);
+    document.addEventListener("pointerdown", this._onDocDown);
+    window.addEventListener("scroll", this._onScroll, { passive: true });
+    window.addEventListener("resize", this._onScroll);
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener("keydown", this._onDocKey);
+    document.removeEventListener("pointerdown", this._onDocDown);
+    window.removeEventListener("scroll", this._onScroll);
+    window.removeEventListener("resize", this._onScroll);
+  }
+
+  _fill(entry) {
+    const about = entry.about;
+    const rows = ABOUT_ROWS.filter((row) => about[row.key])
+      .map(
+        (row) => `
+        <div class="guma-about-row">
+          <span class="guma-about-row-icon">${_aboutSvg(row.icon, 14)}</span>
+          <div class="min-w-0">
+            <p class="guma-about-label">${row.label}</p>
+            <p class="guma-about-text">${_aboutEsc(about[row.key])}</p>
+          </div>
+        </div>`,
+      )
+      .join("");
+    const items = (about.contains || []).map((item) => `<li>${_aboutEsc(item)}</li>`).join("");
+    this.innerHTML = `
+      <p class="guma-about-title">${_aboutEsc(entry.title)}</p>
+      ${rows}
+      ${items ? `<p class="guma-about-label mt-3">Co zawiera</p><ul class="guma-about-list">${items}</ul>` : ""}`;
+  }
+
+  // Below the "?" when it fits, else above; centred on it and clamped to the
+  // viewport. Too tall for either side, it pins to the top and scrolls.
+  _place(anchor) {
+    const r = anchor.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    this.style.maxHeight = `${vh - 2 * ABOUT_EDGE}px`;
+    const w = this.offsetWidth;
+    const h = this.offsetHeight;
+    const left = Math.min(Math.max(ABOUT_EDGE, r.left + r.width / 2 - w / 2), vw - ABOUT_EDGE - w);
+    let top = r.bottom + ABOUT_GAP;
+    if (top + h > vh - ABOUT_EDGE) top = r.top - ABOUT_GAP - h;
+    if (top < ABOUT_EDGE) top = ABOUT_EDGE;
+    this.style.left = `${Math.max(ABOUT_EDGE, left)}px`;
+    this.style.top = `${top}px`;
+  }
+
+  /**
+   * Shows the hint for one tool next to its "?" button.
+   * @param {Object} entry GUMA_SEARCH_INDEX entry with an `about` field
+   * @param {HTMLElement} anchor the "?" button
+   */
+  show(entry, anchor) {
+    clearTimeout(this._timer);
+    if (this._anchor === anchor) return;
+    this._anchor?.removeAttribute("aria-describedby");
+    this._anchor = anchor;
+    this._fill(entry);
+    this.scrollTop = 0;
+    this._place(anchor);
+    // Again once the frame is laid out: a class seen for the first time is
+    // only compiled by the Tailwind CDN after this call returns.
+    requestAnimationFrame(() => this._anchor === anchor && this._place(anchor));
+    anchor.setAttribute("aria-describedby", this.id);
+    this.classList.add("is-open");
+  }
+
+  hide() {
+    clearTimeout(this._timer);
+    this._anchor?.removeAttribute("aria-describedby");
+    this._anchor = null;
+    this.classList.remove("is-open");
+  }
+
+  hideSoon() {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => this.hide(), ABOUT_HIDE_DELAY);
+  }
+}
+customElements.define("guma-about", GumaAboutHint);
+
+// The one shared hint. Mounted with the buttons and filled once while still
+// hidden, so the Tailwind CDN has compiled its classes before the first
+// hover measures it (same trick as the search palette).
+function _aboutHint() {
+  let hint = document.querySelector("guma-about");
+  if (!hint) {
+    hint = document.createElement("guma-about");
+    document.body.appendChild(hint);
+  }
+  return hint;
+}
+
+/**
+ * The "?" trigger. On a tile it sits inside the tile's link, so a click on it
+ * must not reach the link and navigate away.
+ * @param {Object} entry index entry with an `about` field
+ * @param {string} variant "tile" (index card corner) or "title" (next to h1)
+ */
+function _aboutButton(entry, variant) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `guma-about-btn guma-about-btn-${variant}`;
+  btn.setAttribute("aria-label", `O narzędziu: ${entry.title}`);
+  btn.textContent = "?";
+
+  let showTimer = 0;
+  btn.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(showTimer);
+    showTimer = setTimeout(() => _aboutHint().show(entry, btn), ABOUT_SHOW_DELAY);
+  });
+  btn.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(showTimer);
+    document.querySelector("guma-about")?.hideSoon();
+  });
+  btn.addEventListener("focus", () => {
+    if (btn.matches(":focus-visible")) _aboutHint().show(entry, btn);
+  });
+  btn.addEventListener("blur", () => document.querySelector("guma-about")?.hideSoon());
+  // Touch has no hover, so a tap opens it; with a mouse it is already open.
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    clearTimeout(showTimer);
+    _aboutHint().show(entry, btn);
+  });
+  return btn;
+}
+
+// Index tiles find their entry by data-generator-key (= entry id); a tool
+// page finds its own by file name, and gets the "?" after its h1 title.
+(function wireAboutButtons() {
+  const entries = (window.GUMA_SEARCH_INDEX || []).filter((entry) => entry.about);
+  if (!entries.length) return;
+
+  document.querySelectorAll(".guma-card[data-generator-key]").forEach((tile) => {
+    const entry = entries.find((e) => e.id === tile.dataset.generatorKey);
+    if (entry) tile.appendChild(_aboutButton(entry, "tile"));
+  });
+
+  const current = window.location.pathname.split("/").pop() || "index.html";
+  const own = entries.find((e) => e.url === current);
+  const title = document.querySelector("h1.guma-page-title");
+  if (own && title) title.appendChild(_aboutButton(own, "title"));
+
+  if (document.querySelector(".guma-about-btn")) _aboutHint()._fill(own || entries[0]);
+})();
+
 // ── Service worker (PWA install + offline) ────────────────────
 // Every page loads this file, so the worker is registered app-wide.
 // Skipped on file:// where service workers are unavailable.
