@@ -525,6 +525,9 @@
     cfg.frame.appendChild(el);
     positionEditor();
     growEditor();
+    // One-line explanation of a jargon field under the editor, looked up by
+    // the source input's id (js/guma-glossary.js; absent on pages without it).
+    window.GumaGlossary?.show(el, src);
     // Position first, then focus: focusing an off-screen element scrolls to it.
     input.focus({ preventScroll: true });
     if (input.select && input.type === "text") input.select();
@@ -557,6 +560,7 @@
     el.style.height = f.h * k + "px";
     el.style.fontSize = (f.opts.fontPx || 8) * k + "px";
     el.style.textAlign = f.opts.align === "center" ? "center" : "left";
+    window.GumaGlossary?.reposition();
   }
 
   // clip() may have painted an ellipsis while the real value is longer; the
@@ -611,6 +615,7 @@
     editing = null;
     pickerOpen = false;
     el.remove();
+    window.GumaGlossary?.hide();
   }
 
   /** Escape: restore the value the field had when the editor opened. */
@@ -633,6 +638,7 @@
     editing = null;
     pickerOpen = false;
     el.remove();
+    window.GumaGlossary?.hide();
   }
 
   function isEditing() {

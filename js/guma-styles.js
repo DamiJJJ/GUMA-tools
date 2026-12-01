@@ -2036,6 +2036,21 @@
                dark:border-guma-border dark:text-guma-muted/70 sm:flex;
       }
 
+      /* ─── Field glossary hint (js/guma-glossary.js) ─── */
+      /* One line under the field being filled in. Placed by JS (fixed
+         left/top), above the WYSIWYG editor, below every modal (z-60+).
+         Never takes the pointer, so it cannot block a click on the row
+         beneath it. */
+      .guma-term-hint {
+        @apply pointer-events-none invisible fixed z-[55] max-w-[20rem] rounded-lg border px-2.5 py-1.5
+               text-xs leading-5 opacity-0 shadow-panel-light transition-opacity duration-150
+               border-guma-l-gold/60 bg-guma-l-panel text-guma-l-text
+               dark:border-guma-gold/50 dark:bg-guma-panel dark:text-guma-text dark:shadow-panel;
+      }
+      .guma-term-hint.is-open {
+        @apply visible opacity-100;
+      }
+
       /* ─── About this tool ("?" hint, <guma-about>) ─── */
       /* The "?" trigger. Muted until hovered, so seventeen of them on the
          index do not compete with the tile titles. */

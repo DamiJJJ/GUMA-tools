@@ -58,6 +58,8 @@ Generated from the code. Regenerate with `/styleguide`.
     │                           # registers sw.js
     ├── search-index.js         # GUMA_SEARCH_INDEX - every tool, for the search palette
     │                           # and the "?" about hints
+    ├── guma-glossary.js        # GUMA_TERMS / GUMA_TERM_FIELDS + GumaGlossary - one-line
+    │                           # explanation under a jargon field while it is filled in
     ├── animations.js           # scroll reveal + tile stagger
     ├── counters.js             # Supabase visit/download counters + Hot/Popular flags
     ├── latest-video.js         # GumaLatestVideo - "Latest Video" tile on the index
@@ -160,7 +162,8 @@ before `js/components.js` - see the notes below.)
   (`use_of_force_report.html`: `guma-radio.js`, `canvas-edit.js`,
   `body-diagram.js`, then the page script).
 - `search-index.js` loads on every page, right before `components.js` (the
-  `<guma-search>` palette reads `GUMA_SEARCH_INDEX`).
+  `<guma-search>` palette reads `GUMA_SEARCH_INDEX`), followed directly by
+  `guma-glossary.js`, also on every page.
 - `guma-profile.js`, `guma-locker.js`, `lightbar-egg.js` then `donut-egg.js`
   load on every page, right before `counters.js`: the header logo, theme
   toggle and search palette eggs collect evidence on any page, and the locker
@@ -204,7 +207,8 @@ before `js/components.js` - see the notes below.)
   in `js/search-index.js`) and the "?" about hints (`about` in the same file,
   drawn by `<guma-about>` with `lang="pl"`). In those, write Polish sentences
   but keep tool, document, section and field names in English, as they appear
-  on the generated output. The output itself is always English.
+  on the generated output. The output itself is always English. The field
+  glossary (`js/guma-glossary.js`) follows the same rule.
 - File naming: `snake_case.html` at repo root.
 - Body uses Tailwind utilities plus an optional `theme-*` accent class:
   `<body class="theme-navy-soft flex min-h-full flex-col">`.
@@ -371,6 +375,7 @@ of forking a per-page variant.
 | `guma-draft.js` | `GumaDraft` | `attach` (called by `register`), `restore`, `discard` - autosaved form draft |
 | `canvas-zoom.js` | `GumaCanvasZoom` | `create()` -> `attach({ canvas, wrap, control })`, `refresh()` |
 | `search-index.js` | `GUMA_SEARCH_INDEX` | plain-JSON list of every tool, read by `<guma-search>`; its `about` field feeds the "?" hint on index tiles and page titles (`<guma-about>`, wired automatically by `components.js`) |
+| `guma-glossary.js` | `GumaGlossary` | `textFor(el)`, `show(anchor, src)`, `hide()`, `reposition()` - Polish one-line explanation under a jargon field. Form inputs are wired automatically on focus; `canvas-edit.js` calls it for the WYSIWYG editor. Explanations live in `GUMA_TERMS`, fields map to them in `GUMA_TERM_FIELDS` by input id or id suffix after `_` (longest wins) |
 | `counters.js` | `GumaCounters` | Supabase counters, `initDownloadCounter`, `applyHotFlags` |
 | `random-character.js` | `randomizeCharacter(generatorKey)` | shared form filler |
 | `tire-spin.js` | `GumaTireSpin` | side-view branded tire drawn in code, posed per frame by `draw(angle, rps)` |
