@@ -98,7 +98,7 @@ see below for how to run them here.
 | ------------- | ----------------------------------------------------------------------------------------- |
 | `/commit`     | Generates a commit message in the repo style (Conventional-ish: `Feature:`, `Fix:`, `Refactor:`). |
 | `/readme`     | Reviews `readme.md`, proposes minimal patches for new / changed features.                 |
-| `/changelog`  | Produces a user-friendly changelog + a short announcement post for Discord.               |
+| `/changelog`  | Produces a user-friendly changelog + a Discord announcement; optionally (after approval) uploads a GumaBot package with a `/brag-slim` video, posted by the bot once the version is live. |
 | `/styleguide` | Regenerates or updates `STYLEGUIDE.md` from the current code.                              |
 | `/screenshot` | Renders a generator with demo data and updates its showcase PNG in `assets/screenshots/`. |
 
