@@ -1,4 +1,4 @@
-const GUMA_VERSION = "1.11";
+const GUMA_VERSION = "2.0";
 
 // Generator keys (data-generator-key) released in the current GUMA_VERSION.
 // Their index tiles get a "New" pill and their nav links a star, and both

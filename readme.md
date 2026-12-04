@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/generators-16-e8b84a?style=flat-square" alt="16 generators" />
+  <img src="https://img.shields.io/badge/generators-17-e8b84a?style=flat-square" alt="17 generators" />
   <img src="https://img.shields.io/badge/build-none-0a0a72?style=flat-square" alt="No build step" />
   <img src="https://img.shields.io/badge/vanilla-JS-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="Vanilla JS" />
   <img src="https://img.shields.io/badge/Tailwind-CSS-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
@@ -109,10 +109,17 @@
       <sub>Wanted, BOLO, missing</sub>
     </td>
     <td align="center" width="25%">
+      <a href="https://damijjj.github.io/GUMA-tools/bolo_status_board.html"><img src="assets/readme/bolo_status_board.jpg" alt="BOLO Status Board" /></a><br />
+      <b><a href="https://damijjj.github.io/GUMA-tools/bolo_status_board.html">BOLO Status Board</a></b><br />
+      <sub>Roll call lookout board</sub>
+    </td>
+    <td align="center" width="25%">
       <a href="https://damijjj.github.io/GUMA-tools/bodycam_overlay.html"><img src="assets/readme/bodycam_overlay.jpg" alt="Bodycam Overlay" /></a><br />
       <b><a href="https://damijjj.github.io/GUMA-tools/bodycam_overlay.html">Bodycam Overlay</a></b><br />
       <sub>HUD on your screenshot</sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="25%">
       <a href="https://damijjj.github.io/GUMA-tools/character_description.html"><img src="assets/readme/character_description.jpg" alt="Character Description" /></a><br />
       <b><a href="https://damijjj.github.io/GUMA-tools/character_description.html">Character Description</a></b><br />
