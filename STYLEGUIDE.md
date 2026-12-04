@@ -37,6 +37,7 @@ Generated from the code. Regenerate with `/styleguide`.
 ├── vehicle_pursuit_report.html
 ├── use_of_force_report.html
 ├── wanted_poster.html
+├── bolo_status_board.html
 ├── readme.md
 ├── STYLEGUIDE.md
 ├── tailwind.config.js          # reference only (CDN reads js/tailwind-config.js)
@@ -44,6 +45,7 @@ Generated from the code. Regenerate with `/styleguide`.
 ├── sw.js                       # service worker (offline cache), must stay at root
 ├── assets/                     # logos, badges, favicons (192x192 PNG for factions),
 │                               # apple-touch-icon.png (180x180, index/about)
+│   ├── brand/                  # brand kit masters (SVG, PNG, icons) + usage rules
 │   └── screenshots/            # showcase PNGs, one per generator page
 └── js/
     ├── theme-init.js           # anti-FOUC + theme-aware favicon swap, runs first
@@ -52,13 +54,18 @@ Generated from the code. Regenerate with `/styleguide`.
     ├── guma-styles.js          # @layer base/components/utilities rules
     ├── components.js           # <guma-header>, <guma-footer>, <guma-search>,
     │                           # <guma-history-drawer>, <guma-draft-banner>,
-    │                           # <guma-preview-modal>; registers sw.js
+    │                           # <guma-preview-modal>, <guma-logo>, <guma-about>;
+    │                           # registers sw.js
     ├── search-index.js         # GUMA_SEARCH_INDEX - every tool, for the search palette
+    │                           # and the "?" about hints
+    ├── guma-glossary.js        # GUMA_TERMS / GUMA_TERM_FIELDS + GumaGlossary - one-line
+    │                           # explanation under a jargon field while it is filled in
     ├── animations.js           # scroll reveal + tile stagger
     ├── counters.js             # Supabase visit/download counters + Hot/Popular flags
     ├── latest-video.js         # GumaLatestVideo - "Latest Video" tile on the index
-    ├── factions.js             # FACTIONS dict (LSPD/LSSD/BCSO/SAHP/...)
+    ├── factions.js             # FACTIONS dict (LSPD/LSSD/BCSO/SAHP/SADCR/...)
     ├── streets.js              # GTA V street-name pools (LS_STREETS, BLAINE_STREETS)
+    ├── roll-call-quotes.js     # ROLL_CALL_QUOTES - closing quotes / sayings (BOLO board)
     ├── random-character.js     # shared "Randomize Character" form filler
     ├── history.js              # GumaHistory - localStorage saved cards/reports engine
     ├── history-wiring.js       # GumaHistoryWiring - shared save/serialize glue
@@ -74,9 +81,21 @@ Generated from the code. Regenerate with `/styleguide`.
     ├── canvas-zoom.js          # GumaCanvasZoom - zoomable preview for tall sheets
     ├── mannequin-3d.js         # raw WebGL mannequin for the character description
     ├── ui-helpers.js           # buildFactionSwitcher() and small shared UI bits
+    ├── guma-audio.js           # GumaAudio - shared Web Audio context + building blocks for egg sounds
+    ├── guma-profile.js         # GumaProfile - shared user profile in localStorage
+    ├── guma-locker.js          # GumaLocker - easter-egg registry, collect(), toast
+    ├── guma-season.js          # GumaSeason - seasonal events by date, loads the season script
+    ├── season-christmas.js     # GumaChristmas - header snow, Santa hat on the logo, present egg
     ├── tire-spin.js            # GumaTireSpin - rolling-tire SVG (about page)
     ├── easter-egg.js           # hidden burnout easter egg, opt-in via [data-guma-egg]
-    ├── bodycam-*.js            # bodycam overlay: cameras/layers/render/stage/page
+    ├── lightbar-egg.js         # hidden lightbar easter egg (theme toggle spam, every page)
+    ├── donut-egg.js            # hidden donut rain easter egg ("donut" in the search palette)
+    ├── logo-sound.js           # GumaLogoSound - sounds of the logo click eggs (rubber band, stamp)
+    ├── internal-affairs-egg.js # GumaIaEgg - IA stamp when the arrestee is the arresting officer
+    ├── reward-egg.js           # GumaRewardEgg - PUBLIC ENEMY / NOBODY stamp for a $10M+ or $0 reward
+    ├── stamp-press.js          # GumaStampPress - hand + thud that press every rubber stamp on
+    ├── evidence-locker.js      # Evidence Locker cabinet + dialog (about page)
+    ├── bodycam-*.js            # bodycam overlay: cameras/layers/sound/render/stage/page
     └── <page>.js               # one JS file per generator/report
 ```
 
@@ -118,6 +137,11 @@ module must precede the page JS that calls it. The two established tails:
 <script src="js/animations.js"></script>
 ```
 
+(Every page, cards and reports alike, also loads `js/guma-audio.js` +
+`js/guma-profile.js` + `js/guma-locker.js` + `js/lightbar-egg.js` +
+`js/donut-egg.js` right before `js/counters.js`, and `js/logo-sound.js` right
+before `js/components.js` - see the notes below.)
+
 ```html
 <!-- Report generators (prehospital_care_report.html) -->
 <script src="js/history.js"></script>
@@ -138,7 +162,38 @@ module must precede the page JS that calls it. The two established tails:
   (`use_of_force_report.html`: `guma-radio.js`, `canvas-edit.js`,
   `body-diagram.js`, then the page script).
 - `search-index.js` loads on every page, right before `components.js` (the
-  `<guma-search>` palette reads `GUMA_SEARCH_INDEX`).
+  `<guma-search>` palette reads `GUMA_SEARCH_INDEX`), followed directly by
+  `guma-glossary.js`, also on every page.
+- `guma-profile.js`, `guma-locker.js`, `lightbar-egg.js` then `donut-egg.js`
+  load on every page, right before `counters.js`: the header logo, theme
+  toggle and search palette eggs collect evidence on any page, and the locker
+  reads the profile.
+- `guma-season.js` loads on every page, right after `guma-locker.js`. It
+  loads the active season's script itself (see Seasonal events), so pages do
+  not list season scripts - except `about.html`, which loads
+  `season-christmas.js` right after it all year: the locker exhibit plays
+  its jingle.
+- `guma-audio.js` loads before every module that makes a sound: right before
+  `guma-profile.js`, or right before `stamp-press.js` where that comes first
+  (`arrest_report.html`). `logo-sound.js` loads on every page, right before
+  `components.js`, which plays it on a logo click.
+- A page-specific egg is a feature module like any other: on
+  `arrest_report.html`, `internal-affairs-egg.js` sits right before
+  `arrest-report.js`, whose first draw already asks it (likewise
+  `reward-egg.js` right before `wanted-poster.js`). It collects through
+  `window.GumaLocker?.collect()`, so loading before `guma-locker.js` is safe.
+  An egg that lives inside a canvas pipeline may stay in that module
+  instead: the bodycam outage (five taps on the battery) is part of
+  `bodycam-render.js`, with `bodycam-stage.js` only forwarding the taps
+  and `bodycam-sound.js` (loaded right before the render module) playing
+  its soundtrack.
+- `stamp-press.js` loads on every page that draws a rubber stamp
+  (`arrest_report.html`, `wanted_poster.html`,
+  `personnel_file_generator.html`), before the egg modules and the page
+  script, whose first draw already asks it. `about.html` loads it too,
+  before `guma-locker.js`: the Public Enemy / Nobody exhibits borrow its
+  hand (`art()`). `about.html` also loads `bodycam-sound.js` (after
+  `stamp-press.js`): the bodycam exhibit in the locker plays its track.
 - Pages close with a small inline `<script>` bootstrap after `animations.js`
   (`DOMContentLoaded` -> page init + `GumaCounters?.initDownloadCounter(...)`).
   Keep it to wiring calls; logic belongs in the page JS.
@@ -147,7 +202,13 @@ module must precede the page JS that calls it. The two established tails:
 
 - `<!doctype html>` lowercase.
 - `<html lang="en" class="h-full">` - the UI is in English even though the team
-  works in PL. `about.html` is the exception: its copy is Polish.
+  works in PL. Exceptions with Polish copy: `about.html`, the index tile
+  descriptions (`<p class="guma-card-desc" lang="pl">`, mirrored by `summary`
+  in `js/search-index.js`) and the "?" about hints (`about` in the same file,
+  drawn by `<guma-about>` with `lang="pl"`). In those, write Polish sentences
+  but keep tool, document, section and field names in English, as they appear
+  on the generated output. The output itself is always English. The field
+  glossary (`js/guma-glossary.js`) follows the same rule.
 - File naming: `snake_case.html` at repo root.
 - Body uses Tailwind utilities plus an optional `theme-*` accent class:
   `<body class="theme-navy-soft flex min-h-full flex-col">`.
@@ -203,7 +264,14 @@ Other tokens:
 - Keyframes + `animation` entries: `guma-fade-up`, `guma-fade-up-dim`,
   `guma-fade-in`, `guma-slide-in-left` / `-right`, `guma-header-drop`,
   `guma-mobile-open`, `guma-slide-up-out`, `guma-dropdown-open`,
-  `guma-rubber-ball`, and the `guma-egg-*` set (easter egg).
+  `guma-logo-band` + `guma-logo-recoil` (header logo click), `guma-logo-stamp`,
+  `guma-logo-star-spin`, `guma-logo-rule-sweep` (`<guma-logo>` click on About),
+  the `guma-egg-*` set (easter egg), `guma-stamp-slam` (Evidence Locker
+  CASE CLOSED stamp), `guma-reward-hand` + `guma-reward-ink` (Public Enemy /
+  Nobody exhibit hover), `guma-donut-bite` (donut exhibit hover),
+  `guma-ia-press` + `guma-ia-ink` (Internal Affairs exhibit hover),
+  `guma-bcam-egg-dark` (bodycam outage exhibit hover) and `guma-gift-lid` +
+  `guma-gift-box` (Christmas present: header catch and exhibit hover).
 
 **A new colour or shadow goes into `js/tailwind-config.js`.** Never hard-code a
 hex value in markup or an inline style.
@@ -211,7 +279,8 @@ hex value in markup or an inline style.
 `js/tailwind-config.js` also injects a second `<style type="text/tailwindcss">`
 block holding the *animation* component classes (`guma-anim-header-drop`,
 `guma-page-title`, `guma-panel-form`, `guma-panel-preview`, `guma-reveal`,
-`guma-tile-stagger`, `guma-card`, `guma-card-disabled`, `guma-anim-rubber`).
+`guma-tile-stagger`, `guma-card`, `guma-card-disabled`, `guma-logo` +
+`is-snapping` / `is-stamping`).
 Structural and visual component classes live in `js/guma-styles.js`. Keep the
 split: motion in the config file, everything else in the styles file.
 
@@ -223,7 +292,9 @@ Panels, Upload dropzone, Themed scrollbar, Canvas preview, Photo cropping, Secti
 titles, Index tiles, Latest video widget, Form labels/inputs, Buttons, Form
 section header, Faction switcher, Segmented control, Bodycam stage, Report
 dynamic rows, Form grid helpers, Checkbox group, Rating scale rows, Multi-page
-report (page strip + form tabs), WYSIWYG canvas editing, Easter egg.
+report (page strip + form tabs), WYSIWYG canvas editing, Easter egg (burnout),
+Easter egg (lightbar), Easter egg (donut rain), Season: Christmas, Stamp press, Evidence Locker + evidence
+toast (incl. the exhibit hover replays), Command palette.
 
 Reuse before adding:
 
@@ -303,10 +374,16 @@ of forking a per-page variant.
 | `history-wiring.js` | `GumaHistoryWiring` | `register`, `save`, `buildFaction`, `setVal`, `setChecked` |
 | `guma-draft.js` | `GumaDraft` | `attach` (called by `register`), `restore`, `discard` - autosaved form draft |
 | `canvas-zoom.js` | `GumaCanvasZoom` | `create()` -> `attach({ canvas, wrap, control })`, `refresh()` |
-| `search-index.js` | `GUMA_SEARCH_INDEX` | plain-JSON list of every tool, read by `<guma-search>` |
+| `search-index.js` | `GUMA_SEARCH_INDEX` | plain-JSON list of every tool, read by `<guma-search>`; its `about` field feeds the "?" hint on index tiles and page titles (`<guma-about>`, wired automatically by `components.js`) |
+| `guma-glossary.js` | `GumaGlossary` | `textFor(el)`, `show(anchor, src)`, `hide()`, `reposition()` - Polish one-line explanation under a jargon field. Form inputs are wired automatically on focus; `canvas-edit.js` calls it for the WYSIWYG editor. Explanations live in `GUMA_TERMS`, fields map to them in `GUMA_TERM_FIELDS` by input id or id suffix after `_` (longest wins) |
 | `counters.js` | `GumaCounters` | Supabase counters, `initDownloadCounter`, `applyHotFlags` |
 | `random-character.js` | `randomizeCharacter(generatorKey)` | shared form filler |
-| `tire-spin.js` | `GumaTireSpin` | tread-only rotation of `assets/tire.svg` |
+| `tire-spin.js` | `GumaTireSpin` | side-view branded tire drawn in code, posed per frame by `draw(angle, rps)` |
+| `stamp-press.js` | `GumaStampPress` | `gate(slot, id, place)` on every draw - a hand slams each newly appearing rubber stamp on (with a synthesised thud) and says when to paint it; `settle()` lands any stamp still in the air (the preview modal calls it before export); `art()` is the stamp in hand as still SVG for small art (locker exhibits) |
+| `guma-audio.js` | `GumaAudio` | one shared `AudioContext` per page (`context()`, `warm()` from a gesture), `play(build, { late })` runs a sound on its own bus and returns a handle whose `stop()` fades it out; building blocks `envelope`, `filter`, `noise`, `softClip`, `tone`, `burst` |
+| `guma-profile.js` | `GumaProfile` | shared user profile (`guma:profile`): `get`, `update(mutator)`, `subscribe` (also fires on changes from other tabs) |
+| `guma-locker.js` | `GumaLocker` | easter-egg registry: `collect`, `has`, `list`, `progress`, `isComplete`, `closedAt`, `icon`, `subscribe`, `reset` + the "evidence collected" toast |
+| `guma-season.js` | `GumaSeason` | seasonal events: `active(date?)`, `is(id)`, `register(id, start)`; sets `html[data-season]` and loads the active season's script |
 
 ### More than one photo (`GumaPhotoCrop.create`)
 
@@ -317,6 +394,12 @@ slot with `GumaPhotoCrop.create()` and attaches each to the same canvas and
 `guma-pc-on` between them. On a redraw where a slot is not on the canvas, call
 `crop.paint(ctx, null)` so the stale slot stops catching drags and its tool bar
 hides.
+
+With many small slots side by side (the BOLO status board, up to 14 mugshots)
+pass `toolsOnHover: true` to `attach()`: each slot shows its tool bar only
+while the pointer is over it, instead of a row of overlapping bars. That page
+keeps a fixed pool of croppers and hands a free one to each new subject, so
+removing a subject never moves photos between cards.
 
 History photos are stored with `GumaHistory._downscaleAvatar(src, w, h,
 "contain")`. Pass `"jpeg"` as a fifth argument when an entry carries more than
@@ -440,6 +523,7 @@ When one feature outgrows a single file, split it by responsibility and keep the
 
 - `bodycam-cameras.js` - static camera data
 - `bodycam-layers.js` - geometry
+- `bodycam-sound.js` - outage easter egg soundtrack (Web Audio)
 - `bodycam-render.js` - drawing + pixel effects, owns `state`
 - `bodycam-stage.js` - direct manipulation on the frame
 - `bodycam-overlay.js` - page wiring only
@@ -476,7 +560,8 @@ When one feature outgrows a single file, split it by responsibility and keep the
   handlers can reach them. Match the surrounding pattern - do not introduce a
   module system for one file.
 - **Shared data files**: static lookup pools live in their own `/js/` file as
-  top-level `UPPER_SNAKE` consts (`FACTIONS`, `LS_STREETS`, `BLAINE_STREETS`).
+  top-level `UPPER_SNAKE` consts (`FACTIONS`, `LS_STREETS`, `BLAINE_STREETS`,
+  `ROLL_CALL_QUOTES`).
   Consumers guard with `typeof X !== "undefined"` when the data may be absent.
 - **Shared feature utilities**: wrapped in an IIFE exposing a single `window.*`
   entry point; they feature-detect the page via `document.getElementById(...)`
@@ -507,8 +592,9 @@ copy it. Paired HTML pages stay `snake_case.html` regardless.
 - Dark is the default. `theme-init.js` reads `localStorage["guma-theme"]` and
   toggles `html.dark` synchronously before first paint.
 - The toggle lives in the header (`<guma-header>`, `components.js`).
-- Pages using the logo favicon (`index`, `about`) get it swapped to the
-  light/dark variant by `gumaApplyThemeFavicon()`, re-run on every toggle;
+- Pages using the brand favicon (`index`, `about`: `favicon.ico` fallback +
+  `favicon.svg`) get the SVG swapped to `favicon_dark.svg` in dark mode by
+  `gumaApplyThemeFavicon()`, re-run on every toggle;
   generator pages keep their own static favicons.
 - Per-page accent: add `theme-navy` (default), `theme-navy-soft` or `theme-red`
   to `<body>`. These only affect the dark-mode background gradient.
@@ -533,7 +619,9 @@ copy it. Paired HTML pages stay `snake_case.html` regardless.
    the Hot/Popular flags. Add the same `data-generator-key` to its `index.html`
    tile, and add that key to `GUMA_NEW_GENERATORS` (reset the list when
    `GUMA_VERSION` is bumped). Add an entry to `js/search-index.js` too (`id` =
-   the same key), or the page is missing from the search palette.
+   the same key), or the page is missing from the search palette. Give it an
+   `about` block (who / when / where / contains, in Polish) and the "?" hint
+   appears on its tile and next to its `h1.guma-page-title` by itself.
 7. Wire **Saved Cards / Reports** (see below): page-specific `serialize` /
    `hydrate` / `buildLabel` (+ `buildFaction`), one `GumaHistoryWiring.register`,
    `await GumaHistoryWiring.save(canvas)` in the download and copy paths, and the
@@ -703,6 +791,83 @@ extra code.
   payloads - the draft check runs both on every page load.
 - Exceptions: `character_description` registers history but deliberately does
   not load `guma-draft.js`; `bodycam_overlay` has no history and no drafts.
+
+## Easter eggs & Evidence Locker
+
+Every easter egg is a piece of evidence. Found ones are stored in the shared
+profile (`js/guma-profile.js`, localStorage key `guma:profile`) and shown in the
+Evidence Locker - the two-door cabinet left of the disclaimer on `about.html`
+(`js/evidence-locker.js`). The profile is one object for everything the app
+remembers about the user, so new per-user state (e.g. a rank counter) gets a
+field there plus a default in its `_migrate()`, not a new localStorage key.
+
+Adding a new egg:
+
+1. Add an entry to `EVIDENCE` in `js/guma-locker.js`: `id` (kebab-case), `title`,
+   `note` (shown once found), `fx` (hover replay in the locker, styled via
+   `.guma-locker-icon[data-fx="..."]`), `sound()` (the egg's sound, played
+   with that hover and cut when the pointer leaves - return the
+   `GumaAudio.play()` handle, timed to the hover keyframes), `icon()`
+   returning a fresh element and, optionally, `hint` - the note on the still
+   classified exhibit (a seasonal egg says when to look for it).
+   The order sets the exhibit letter (A, B, ...). Keep the title to one line
+   and the note to two at the 4-column width (about 65 characters): the
+   tallest card sets the row height for every page. Nothing else to do - the
+   locker pages through the exhibits on its own (below).
+2. Call `window.GumaLocker?.collect("<id>")` from the egg's own code when it
+   fires. It is idempotent - only the first call stores the find and shows the
+   toast - so call it on every trigger. Call it after any full-screen scene
+   ends (see `dismiss()` in `js/easter-egg.js`), so the toast is not hidden
+   under it.
+3. Give it a sound. Every egg has one, synthesised with Web Audio on the
+   shared context of `js/guma-audio.js` (no audio files in the repo): build
+   it as `(ctx, out, t) => ...` into `out`, play it with
+   `GumaAudio.play()`, and expose it on the egg's global so `sound()` in the
+   registry can reach it. A page that does not load the egg's script stays
+   silent, so `about.html` must load it for the locker exhibit to play.
+
+The dialog never scrolls; it pages instead (`layout()` in
+`js/evidence-locker.js`). On open and on resize it measures the tallest card
+with every exhibit on the shelf, then a page holds as many rows as fit the
+panel's `max-h-[94vh]` (2 at most, 1 at least) times the grid's current
+columns (2/3/4). When even one row does not fit (short phones) the panel goes
+`is-compact` (smaller icons). A short last page keeps the grid at a full
+page's height, so the dialog does not jump. Pages turn with the arrows next
+to the count, the arrow keys or a swipe, and the dialog always opens on
+page 1.
+
+The total grows with the registry. `lockerClosedAt` is set the first time every
+exhibit is in and is never cleared, so a future reward can rely on it.
+`GumaLocker.reset()` empties the locker from the console for testing.
+
+## Seasonal events
+
+Holiday decorations switch on by date. `SEASONS` in `js/guma-season.js` holds
+one entry per season: `id`, `from` / `to` (`"MM-DD"`, both days included, may
+wrap over New Year), `enabled` (`false` keeps it off whatever the date) and
+`script`. While a season is on, `guma-season.js` sets `html[data-season="<id>"]`
+and, once the DOM is ready, appends that script to the page; off-season
+nothing of it loads.
+
+- A season script calls `GumaSeason.register("<id>", start)`. `start()` runs
+  once, only while that season is active, so a page may load the script
+  off-season just for what it exposes (`about.html` and the Christmas jingle).
+- Decorations stay in the shared chrome (header, logos, eggs). The document
+  generators are left alone - their output is for serious RP.
+- Anything the season mounts goes in hidden first, like the eggs: the Tailwind
+  CDN compiles a class only after it shows up in the DOM.
+- Honour `prefers-reduced-motion` (no falling snow, no tumbling) and check
+  both themes.
+- Preview: `?season=<id>` forces a season on, `?season=off` switches them all
+  off, `?season=auto` returns to the calendar. The choice sticks for the tab
+  (sessionStorage).
+
+Christmas (`js/season-christmas.js`, 5-27 December): snow in the header bar
+(a canvas behind the nav, one still frame under reduced motion), a Santa hat
+on the GUMA shield (header and `<guma-logo>`) and a present that now and then
+drops into the header. Catching it collects the `christmas-gift` exhibit, a
+seasonal egg: its `hint` in the registry tells a locker visitor when to look.
+`GumaChristmas.dropGift()` drops one at once, for testing.
 
 ## PWA / service worker
 

@@ -1,9 +1,124 @@
-const GUMA_VERSION = "1.10";
+const GUMA_VERSION = "2.0";
 
 // Generator keys (data-generator-key) released in the current GUMA_VERSION.
 // Their index tiles get a "New" pill and their nav links a star, and both
 // move to the front of their group - refresh this list with every release.
-const GUMA_NEW_GENERATORS = ["uof", "pursuit", "wanted", "fire_inspection"];
+const GUMA_NEW_GENERATORS = ["bolo"];
+
+// ── Brand logo ────────────────────────────────────────────────────
+// The horizontal lockup (assets/brand/svg/guma-horizontal.svg) inlined, so one
+// copy serves both themes and its parts can animate. The star hole in the G
+// is drawn as a shield-coloured star instead, so it can turn together with the
+// gold star. SVG children transform around their user-space origin, so each
+// animated part sits in a group pre-translated to its pivot: shield centre
+// (128,129), star centre (158.2,147.1), left edge of the wordmark (264,129).
+function gumaLogoSvg(svgClass) {
+  return `
+  <svg viewBox="32 12 507 234" width="507" height="234" class="${svgClass}" role="img" aria-label="GUMA Tools">
+    <g transform="translate(128 129)"><g class="guma-logo-symbol"><g transform="translate(-128 -129)">
+      ${gumaLogoSymbolPaths()}
+    </g></g></g>
+    <g transform="translate(264 129)"><g class="guma-logo-word"><g transform="translate(-264 -129)">
+    <g transform="translate(264 26.4) scale(0.37143)">
+      <g class="fill-guma-bg dark:fill-white">
+        <path d="M 22 0 L 128 0 L 150 22 L 150 96 L 92 96 L 92 52 L 58 52 L 58 258 L 92 258 L 92 184 L 72 184 L 72 134 L 150 134 L 150 288 L 128 310 L 22 310 L 0 288 L 0 22 Z"/>
+        <path d="M 172 0 L 229 0 L 229 258 L 261 258 L 261 0 L 318 0 L 318 288 L 296 310 L 194 310 L 172 288 Z"/>
+        <path d="M 340 0 L 422 0 L 446 172 L 470 0 L 552 0 L 552 310 L 497 310 L 497 140 L 472 310 L 420 310 L 395 140 L 395 310 L 340 310 Z"/>
+        <path fill-rule="evenodd" d="M 574 310 L 612 0 L 702 0 L 740 310 L 678 310 L 673 250 L 641 250 L 636 310 Z M 652 78 L 662 78 L 669 200 L 645 200 Z"/>
+      </g>
+      <rect class="guma-logo-rule fill-guma-gold" x="0" y="340" width="740" height="18" rx="9"/>
+      <path class="fill-guma-l-gold dark:fill-guma-gold" fill-rule="evenodd" transform="translate(0 392)" d="M0 0 L62 0 L62 22 L42 22 L42 112 L20 112 L20 22 L0 22 Z M179.5 0 L221.5 0 L231.5 10 L231.5 102 L221.5 112 L179.5 112 L169.5 102 L169.5 10 Z M191.5 22 L209.5 22 L209.5 90 L191.5 90 Z M349 0 L391 0 L401 10 L401 102 L391 112 L349 112 L339 102 L339 10 Z M361 22 L379 22 L379 90 L361 90 Z M508.5 0 L530.5 0 L530.5 90 L570.5 90 L570.5 112 L518.5 112 L508.5 102 Z M688 0 L730 0 L740 10 L740 40 L718 40 L718 22 L700 22 L700 45 L730 45 L740 55 L740 102 L730 112 L688 112 L678 102 L678 72 L700 72 L700 90 L718 90 L718 67 L688 67 L678 57 L678 10 Z"/>
+    </g>
+    </g></g></g>
+  </svg>`;
+}
+
+// The shield symbol on its own, in the lockup's user space (x 32-224,
+// y 12-246, centre 128,129). Shared by gumaLogoSvg() and the Evidence Locker
+// (js/guma-locker.js, js/evidence-locker.js). The star groups carry the hover
+// / stamp hooks; outside a .guma-logo they stay inert.
+// onDark: always the white-shield variant, for art on a dark ground in both
+// themes (the inside of the locker cabinet).
+function gumaLogoSymbolPaths(onDark) {
+  const shield = onDark ? "fill-white" : "fill-guma-bg dark:fill-white";
+  const cutout = onDark ? "fill-guma-bg" : "fill-white dark:fill-guma-bg";
+  return `
+      <path class="${shield}" d="M 128 12 L 176 25 L 224 96 L 224 140 Q 224 204 128 246 Q 32 204 32 140 L 32 38 Z"/>
+      <path class="fill-guma-gold" d="M178.7 36.2 L213.4 87.4 L174.5 71.8 Z"/>
+      <path class="${cutout}" d="M90.9 63.7 L167.4 63.7 L188.3 84.6 L188.3 91.5 L104.8 91.5 L95.5 100.8 L95.5 147.2 L104.8 156.5 L128 156.5 L128 114.7 L188.3 114.7 L188.3 161.1 L165.1 184.3 L90.9 184.3 L67.7 161.1 L67.7 86.9 Z"/>
+      <g transform="translate(158.2 147.1)"><g class="guma-logo-star"><g class="guma-logo-star-spin"><g transform="translate(-158.2 -147.1)">
+        <path class="${shield}" d="M158.2 127.5 L162.6 141.1 L176.9 141.1 L165.3 149.5 L169.8 163.2 L158.2 154.7 L146.6 163.2 L151 149.5 L139.4 141.1 L153.7 141.1 Z"/>
+        <path class="fill-guma-gold" d="M158.2 132.6 L161.4 142.7 L172 142.7 L163.5 148.9 L166.7 159 L158.2 152.8 L149.6 159 L152.9 148.9 L144.3 142.7 L154.9 142.7 Z"/>
+      </g></g></g></g>`;
+}
+
+/**
+ * Hover: the star turns one point (72deg = same shape) with a springy
+ * overshoot. Driven from JS through the SVG transform attribute rather than
+ * a CSS transition: Chrome moves CSS-transformed SVG parts onto a GPU layer,
+ * which blurs a small logo that sits on a fractional pixel position.
+ * @param {HTMLElement} el element carrying the .guma-logo class
+ */
+function gumaWireLogoHover(el) {
+  const star = el.querySelector(".guma-logo-star");
+  if (!star) return;
+  const DURATION = 450;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // easeOutBack - same feel as cubic-bezier(0.34, 1.56, 0.64, 1).
+  const ease = (t) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
+  let angle = 0;
+  let raf = 0;
+
+  const turnTo = (target) => {
+    cancelAnimationFrame(raf);
+    if (reduced) {
+      angle = target;
+      star.setAttribute("transform", `rotate(${angle})`);
+      return;
+    }
+    const from = angle;
+    let start = 0;
+    const step = (now) => {
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / DURATION);
+      angle = from + (target - from) * ease(t);
+      star.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+
+  el.addEventListener("pointerenter", () => turnTo(72));
+  el.addEventListener("pointerleave", () => turnTo(0));
+  el.addEventListener("focus", () => turnTo(72));
+  el.addEventListener("blur", () => turnTo(0));
+}
+
+/**
+ * Click easter egg on a logo: replays the CSS animation set keyed by
+ * `state` (a class on the logo) on every click, restarting it mid-flight,
+ * and its sound with it (js/logo-sound.js).
+ * @param {HTMLElement} el element carrying the .guma-logo class
+ * @param {string} state class that starts the animation, e.g. "is-stamping"
+ * @param {string} lastAnimation keyframes name that finishes last
+ * @param {string} [evidenceId] Evidence Locker id this egg collects
+ * @param {() => ({stop: Function} | null)} [sound] plays the egg's sound
+ */
+function gumaWireLogoEgg(el, state, lastAnimation, evidenceId, sound) {
+  let playing = null;
+  el.addEventListener("click", (e) => {
+    e.preventDefault(); // the header logo is a link - don't navigate
+    el.classList.remove(state);
+    void el.offsetWidth; // force a reflow so the animation restarts
+    el.classList.add(state);
+    playing?.stop();
+    playing = sound ? sound() : null;
+    if (evidenceId) window.GumaLocker?.collect(evidenceId);
+  });
+  el.addEventListener("animationend", (e) => {
+    if (e.animationName === lastAnimation) el.classList.remove(state);
+  });
+}
 
 // HEADER
 class GumaHeader extends HTMLElement {
@@ -23,11 +138,12 @@ class GumaHeader extends HTMLElement {
       "use_of_force_report.html",
     ].includes(current);
     const isImage = ["bodycam_overlay.html"].includes(current);
-    const isIngame = ["character_description.html", "wanted_poster.html"].includes(current);
+    const isIngame = ["character_description.html", "wanted_poster.html", "bolo_status_board.html"].includes(current);
     const isHome = current === "index.html" || current === "";
     const isAbout = current === "about.html";
 
-    const navLinkBase = "px-3 py-2 rounded-lg text-sm font-semibold uppercase tracking-[0.12em] transition";
+    // Tighter padding / tracking between lg and xl so the full bar fits a 1024px tablet
+    const navLinkBase = "px-2 xl:px-3 py-2 rounded-lg text-sm font-semibold uppercase tracking-[0.06em] xl:tracking-[0.12em] whitespace-nowrap transition";
     const navActive = "text-guma-l-gold bg-guma-l-gold/10 dark:text-guma-gold dark:bg-guma-gold/10";
     const navInactive = "text-guma-l-muted hover:text-guma-l-text hover:bg-black/5 dark:text-guma-muted dark:hover:text-guma-text dark:hover:bg-white/5";
 
@@ -54,14 +170,13 @@ class GumaHeader extends HTMLElement {
                centre of the bar no matter how wide the right-hand controls get. -->
           <div class="flex flex-1 items-center">
             <a href="index.html" id="gumaLogo"
-               class="flex-shrink-0 flex items-center rounded-xl px-3 py-1.5 transition hover:-translate-y-px cursor-pointer select-none">
-              <img src="assets/logo.png" alt="GUMA Tools" class="h-8 w-auto block dark:hidden" />
-              <img src="assets/logo_dark.png" alt="GUMA Tools" class="h-8 w-auto hidden dark:block" />
+               class="guma-logo flex-shrink-0 flex items-center rounded-xl px-3 py-1.5 cursor-pointer select-none">
+              ${gumaLogoSvg("h-8 w-auto block overflow-visible")}
             </a>
           </div>
 
           <!-- Desktop nav -->
-          <nav class="hidden md:flex items-center gap-0.5">
+          <nav class="hidden lg:flex items-center gap-0.5">
 
             <a href="index.html"
                class="${navLinkBase} ${isHome ? navActive : navInactive}">
@@ -73,7 +188,8 @@ class GumaHeader extends HTMLElement {
               <button id="gumaCardsBtn"
                 class="flex items-center gap-1.5 ${navLinkBase} ${isCard ? navActive : navInactive}"
                 aria-haspopup="true" aria-expanded="false">
-                Card Generators
+                <!-- Short label between lg and xl so the bar fits a 1024px tablet -->
+                <span class="xl:hidden">Cards</span><span class="hidden xl:inline">Card Generators</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor" stroke-width="2.5"
                      stroke-linecap="round" stroke-linejoin="round"
@@ -87,17 +203,17 @@ class GumaHeader extends HTMLElement {
                           dark:border-guma-border dark:bg-guma-panel dark:shadow-panel">
                 <a href="officer_generator.html" data-generator-key="officer" data-hot-flag="icon"
                    class="${dropLinkBase} ${current === "officer_generator.html" ? dropActive : dropInactive}">
-                  <img src="assets/policeman.png" class="h-5 w-5 object-contain opacity-80" alt="" />
+                  <img src="assets/policeman.svg" class="h-5 w-5 object-contain opacity-80" alt="" />
                   Officer Card Generator
                 </a>
                 <a href="firefighter_generator.html" data-generator-key="firefighter" data-hot-flag="icon"
                    class="${dropLinkBase} border-t border-guma-l-border dark:border-guma-border ${current === "firefighter_generator.html" ? dropActive : dropInactive}">
-                  <img src="assets/firefighter.png" class="h-5 w-5 object-contain opacity-80" alt="" />
+                  <img src="assets/firefighter.svg" class="h-5 w-5 object-contain opacity-80" alt="" />
                   Firefighter Card Generator
                 </a>
                 <a href="business_card_generator.html" data-generator-key="business_card" data-hot-flag="icon"
                    class="${dropLinkBase} border-t border-guma-l-border dark:border-guma-border ${current === "business_card_generator.html" ? dropActive : dropInactive}">
-                  <img src="assets/card_256.png" class="h-5 w-5 object-contain opacity-80" alt="" />
+                  <img src="assets/business_card.svg" class="h-5 w-5 object-contain opacity-80" alt="" />
                   Business Card Generator
                 </a>
                 <a href="personnel_file_generator.html" data-generator-key="personnel" data-hot-flag="icon"
@@ -113,7 +229,7 @@ class GumaHeader extends HTMLElement {
               <button id="gumaReportsBtn"
                 class="flex items-center gap-1.5 ${navLinkBase} ${isReport ? navActive : navInactive}"
                 aria-haspopup="true" aria-expanded="false">
-                Report Generators
+                <span class="xl:hidden">Reports</span><span class="hidden xl:inline">Report Generators</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor" stroke-width="2.5"
                      stroke-linecap="round" stroke-linejoin="round"
@@ -200,6 +316,11 @@ class GumaHeader extends HTMLElement {
                   <img src="assets/wanted.svg" class="h-5 w-5 object-contain opacity-80" alt="" />
                   Wanted Poster
                 </a>
+                <a href="bolo_status_board.html" data-generator-key="bolo" data-hot-flag="icon"
+                   class="${dropLinkBase} border-t border-guma-l-border dark:border-guma-border ${current === "bolo_status_board.html" ? dropActive : dropInactive}">
+                  <img src="assets/bolo.svg" class="h-5 w-5 object-contain opacity-80" alt="" />
+                  BOLO Status Board
+                </a>
                 <a href="character_description.html" data-generator-key="chardesc" data-hot-flag="icon"
                    class="${dropLinkBase} border-t border-guma-l-border dark:border-guma-border ${current === "character_description.html" ? dropActive : dropInactive}">
                   <img src="assets/character.svg" class="h-5 w-5 object-contain opacity-80" alt="" />
@@ -247,13 +368,14 @@ class GumaHeader extends HTMLElement {
             <!-- Live badge (Kick) -->
             <a id="gumaLiveBadge"
                href="https://kick.com/damulec" target="_blank" rel="noopener noreferrer"
+               aria-label="Live on Kick"
                class="hidden items-center gap-2 flex-shrink-0 rounded-xl px-3 py-2 text-sm font-bold tracking-wide no-underline transition-all duration-200 hover:-translate-y-px"
                style="background: rgba(220,38,38,0.12); border: 1px solid rgba(220,38,38,0.45); color: #b91c1c;">
               <span class="relative flex h-2.5 w-2.5">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
               </span>
-              LIVE ON
+              <span class="lg:hidden 2xl:inline">LIVE ON</span>
             </a>
 
             <!-- Search (command palette) -->
@@ -268,13 +390,16 @@ class GumaHeader extends HTMLElement {
 
             <!-- Support button -->
             <a href="https://tipply.pl/@dami" target="_blank" rel="noopener noreferrer"
+               aria-label="Support project"
                class="hidden sm:inline-flex items-center gap-2 flex-shrink-0 rounded-xl px-4 py-2 text-sm font-black tracking-wide no-underline transition-all duration-200 hover:-translate-y-px hover:brightness-110"
                style="background: linear-gradient(135deg, #ffe066 0%, #f0c040 50%, #c8960c 100%); color: #1a1000; box-shadow: 0 0 18px rgba(240,192,64,0.35), 0 2px 8px rgba(0,0,0,0.3);">
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                    fill="currentColor" stroke="none">
                 <path d="M12 21.593c-.525-.47-10.58-9.06-10.58-13.777 0-3.624 2.955-6.566 6.58-6.566 1.73 0 3.39.676 4.62 1.899L12 3.093l-.62.056C12.621 1.897 14.276 1.25 16 1.25c3.625 0 6.58 2.942 6.58 6.566 0 4.717-10.055 13.307-10.58 13.777z"/>
               </svg>
-              Support project
+              <!-- Icon-only between lg and 2xl, where the desktop nav takes the room
+                   (same for the LIVE badge label above) -->
+              <span class="lg:hidden 2xl:inline">Support project</span>
             </a>
 
             <!-- Theme toggle -->
@@ -314,7 +439,7 @@ class GumaHeader extends HTMLElement {
 
             <!-- Hamburger (mobile only) -->
             <button id="gumaHamburger"
-              class="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border transition
+              class="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border transition
                      border-guma-l-border text-guma-l-muted hover:border-guma-l-gold hover:text-guma-l-gold
                      dark:border-guma-border dark:text-guma-muted dark:hover:border-guma-gold dark:hover:text-guma-gold"
               aria-label="Toggle menu" aria-expanded="false">
@@ -338,7 +463,7 @@ class GumaHeader extends HTMLElement {
         </div>
 
         <!-- ── Mobile menu ── -->
-        <div id="gumaMobileMenu" class="hidden md:hidden border-t guma-mobile-menu
+        <div id="gumaMobileMenu" class="hidden lg:hidden border-t guma-mobile-menu
                                         border-guma-l-border bg-guma-l-bg/95
                                         dark:border-white/10 dark:bg-[#04045e]/95">
           <nav class="mx-auto max-w-8xl flex flex-col px-4 py-3 gap-0.5">
@@ -355,19 +480,19 @@ class GumaHeader extends HTMLElement {
             <a href="officer_generator.html" data-generator-key="officer" data-hot-flag="icon"
                class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition
                       ${current === "officer_generator.html" ? mobActive : mobInactive}">
-              <img src="assets/policeman.png" class="h-5 w-5 object-contain opacity-70" alt="" />
+              <img src="assets/policeman.svg" class="h-5 w-5 object-contain opacity-70" alt="" />
               Officer Card Generator
             </a>
             <a href="firefighter_generator.html" data-generator-key="firefighter" data-hot-flag="icon"
                class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition
                       ${current === "firefighter_generator.html" ? mobActive : mobInactive}">
-              <img src="assets/firefighter.png" class="h-5 w-5 object-contain opacity-70" alt="" />
+              <img src="assets/firefighter.svg" class="h-5 w-5 object-contain opacity-70" alt="" />
               Firefighter Card Generator
             </a>
             <a href="business_card_generator.html" data-generator-key="business_card" data-hot-flag="icon"
                class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition
                       ${current === "business_card_generator.html" ? mobActive : mobInactive}">
-              <img src="assets/card_256.png" class="h-5 w-5 object-contain opacity-70" alt="" />
+              <img src="assets/business_card.svg" class="h-5 w-5 object-contain opacity-70" alt="" />
               Business Card Generator
             </a>
             <a href="personnel_file_generator.html" data-generator-key="personnel" data-hot-flag="icon"
@@ -446,6 +571,12 @@ class GumaHeader extends HTMLElement {
                       ${current === "wanted_poster.html" ? mobActive : mobInactive}">
               <img src="assets/wanted.svg" class="h-5 w-5 object-contain opacity-70" alt="" />
               Wanted Poster
+            </a>
+            <a href="bolo_status_board.html" data-generator-key="bolo" data-hot-flag="icon"
+               class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition
+                      ${current === "bolo_status_board.html" ? mobActive : mobInactive}">
+              <img src="assets/bolo.svg" class="h-5 w-5 object-contain opacity-70" alt="" />
+              BOLO Status Board
             </a>
             <a href="character_description.html" data-generator-key="chardesc" data-hot-flag="icon"
                class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition
@@ -554,19 +685,11 @@ class GumaHeader extends HTMLElement {
     setInterval(checkLiveStatus, 60_000);
     // ──────────────────────────────────────────────────────────────
 
-    // ── Logo: click → rubber-ball bounce ───────────────────────────
+    // ── Logo: click → rubber band (wordmark stretches, snaps back) ─
     const logo = this.querySelector("#gumaLogo");
     if (logo) {
-      logo.addEventListener("click", (e) => {
-        e.preventDefault(); // don't reload / navigate to index.html
-        logo.classList.remove("guma-anim-rubber");
-        void logo.offsetWidth; // force a reflow so the animation restarts
-        logo.classList.add("guma-anim-rubber");
-      });
-
-      logo.addEventListener("animationend", () => {
-        logo.classList.remove("guma-anim-rubber");
-      });
+      gumaWireLogoHover(logo);
+      gumaWireLogoEgg(logo, "is-snapping", "guma-logo-band", "logo-band", () => window.GumaLogoSound?.band());
     }
     // ───────────────────────────────────────────────────────────────
 
@@ -666,6 +789,21 @@ class GumaHeader extends HTMLElement {
   }
 }
 customElements.define("guma-header", GumaHeader);
+
+// LOGO
+// Standalone brand logo for page heroes. Hovering turns the star; the boolean `stamp` attribute adds the click easter egg
+// (shield press, star spin, gold rule redraw). Size it through `svg-class`,
+// e.g. <guma-logo svg-class="h-14 w-auto" stamp>.
+class GumaLogo extends HTMLElement {
+  connectedCallback() {
+    if (this.dataset.ready) return;
+    this.dataset.ready = "1";
+    this.innerHTML = gumaLogoSvg(`${this.getAttribute("svg-class") || "h-14 w-auto"} block overflow-visible`);
+    gumaWireLogoHover(this);
+    if (this.hasAttribute("stamp")) gumaWireLogoEgg(this, "is-stamping", "guma-logo-star-spin", null, () => window.GumaLogoSound?.stamp());
+  }
+}
+customElements.define("guma-logo", GumaLogo);
 
 // FOOTER
 class GumaFooter extends HTMLElement {
@@ -1344,6 +1482,9 @@ class GumaPreviewModal extends HTMLElement {
 
   open() {
     const ex = window.GumaExport;
+    // A rubber stamp still on its way down (js/stamp-press.js) lands now,
+    // so the export never goes out without it.
+    window.GumaStampPress?.settle();
     // Fresh state per open: the document may have changed since last time.
     this._revoke();
     const pages = ex?.pages?.();
@@ -1456,6 +1597,11 @@ class GumaSearchPalette extends HTMLElement {
     this.querySelector("[data-sp-close]").addEventListener("click", () => this.close());
 
     this._input.addEventListener("input", () => this._render());
+
+    // Rows without a link (the donut egg, js/donut-egg.js) act on select.
+    this._list.addEventListener("click", (e) => {
+      if (e.target.closest("[data-sp-egg]")) this._selectEgg();
+    });
     this._input.addEventListener("keydown", (e) => this._onFieldKey(e));
 
     // Pointer and keyboard share one highlight, so hovering a row makes it the
@@ -1525,7 +1671,7 @@ class GumaSearchPalette extends HTMLElement {
       case "Enter": {
         e.preventDefault();
         const row = this._list.querySelector(`[data-sp-index="${this._active}"]`);
-        if (row && row.tagName === "A") row.click();
+        if (row && (row.tagName === "A" || row.hasAttribute("data-sp-egg"))) row.click();
         break;
       }
       case "Escape":
@@ -1533,6 +1679,12 @@ class GumaSearchPalette extends HTMLElement {
         this.close();
         break;
     }
+  }
+
+  // Picking the egg row closes the palette and drops another shower.
+  _selectEgg() {
+    this.close();
+    window.GumaDonutEgg?.rain();
   }
 
   _move(step) {
@@ -1547,7 +1699,9 @@ class GumaSearchPalette extends HTMLElement {
     const query = this._input.value.trim();
     const api = window.GumaSearch;
 
-    this._results = api ? api.search(query, query ? SP_MAX_RESULTS : 50) : [];
+    // A trigger word answers with the egg's row alone (js/donut-egg.js).
+    const egg = window.GumaDonutEgg ? window.GumaDonutEgg.onQuery(query) : null;
+    this._results = egg ? [egg] : api ? api.search(query, query ? SP_MAX_RESULTS : 50) : [];
     this._active = 0;
 
     if (!this._results.length) {
@@ -1563,9 +1717,10 @@ class GumaSearchPalette extends HTMLElement {
   }
 
   _row(entry, index, tokens) {
-    const soon = entry.status === "soon" || !entry.url;
-    const tag = soon ? "div" : "a";
-    const href = soon ? "" : ` href="${ghEscapeHtml(entry.url)}"`;
+    const egg = entry.status === "egg";
+    const soon = !egg && (entry.status === "soon" || !entry.url);
+    const tag = soon || egg ? "div" : "a";
+    const href = soon || egg ? "" : ` href="${ghEscapeHtml(entry.url)}"`;
 
     const icon = entry.icon
       ? `<img src="${ghEscapeHtml(entry.icon)}" alt="" />`
@@ -1578,8 +1733,8 @@ class GumaSearchPalette extends HTMLElement {
     const soonTag = soon ? ` <span class="text-[10px] font-bold uppercase tracking-widest">(Soon)</span>` : "";
 
     return `
-      <${tag}${href} role="option" aria-selected="false" data-sp-index="${index}"
-         class="guma-search-item${soon ? " guma-search-item-soon" : ""}">
+      <${tag}${href} role="option" aria-selected="false" data-sp-index="${index}"${egg ? " data-sp-egg" : ""}
+         class="guma-search-item${soon ? " guma-search-item-soon" : ""}${egg ? " guma-search-item-egg" : ""}">
         <span class="guma-search-icon">${icon}</span>
         <span class="min-w-0 flex-1">
           <span class="guma-search-title block">${this._mark(entry.title, tokens)}${soonTag}</span>
@@ -1670,6 +1825,214 @@ document.addEventListener("keydown", (e) => {
     gumaOpenSearch();
   }
 });
+
+// ── ABOUT THIS TOOL ("?" hint) ───────────────────────────────────
+// Who uses a tool, when, where the result goes and what is in it. The text
+// lives in the `about` field of js/search-index.js; this section only draws
+// it (in Polish, see the schema there). A "?" button goes on every index
+// tile and next to the page title of the tool's own page. Hovering or
+// focusing it shows one shared <guma-about> hint next to it; a tap opens it
+// on touch screens. The app is desktop first, so the hint is sized for a
+// pointer and only kept usable on a phone.
+const ABOUT_ROWS = [
+  { key: "who", label: "Dla kogo?", icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+  { key: "when", label: "Kiedy?", icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+  { key: "where", label: "Gdzie można użyć?", icon: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>' },
+];
+const ABOUT_SHOW_DELAY = 150; // ms - sweeping the pointer across tiles must not flash hints
+const ABOUT_HIDE_DELAY = 120; // ms - time to move the pointer from the "?" onto the hint
+const ABOUT_GAP = 8; // px between the "?" and the hint
+const ABOUT_EDGE = 16; // px kept free at the viewport edges
+
+// Escapes index text for innerHTML - it is our own data, but an apostrophe
+// or an ampersand must still come out as text.
+function _aboutEsc(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function _aboutSvg(paths, size) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+class GumaAboutHint extends HTMLElement {
+  connectedCallback() {
+    this.id = "gumaAboutHint";
+    this.setAttribute("role", "tooltip");
+    this.lang = "pl"; // the hint text is Polish, the rest of the page English
+    this.className = "guma-about-hint";
+    this._anchor = null;
+    this._timer = 0;
+
+    // The pointer may cross over to the hint (to read or select text) without
+    // it closing under it.
+    this.addEventListener("pointerenter", () => clearTimeout(this._timer));
+    this.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") this.hideSoon();
+    });
+    this._onDocKey = (e) => {
+      if (e.key === "Escape" && this._anchor) this.hide();
+    };
+    // A tap anywhere else closes a hint opened by a tap.
+    this._onDocDown = (e) => {
+      if (this._anchor && !this.contains(e.target) && !this._anchor.contains(e.target)) this.hide();
+    };
+    // Fixed position goes stale on scroll, and following it is not worth it.
+    this._onScroll = () => this._anchor && this.hide();
+    document.addEventListener("keydown", this._onDocKey);
+    document.addEventListener("pointerdown", this._onDocDown);
+    window.addEventListener("scroll", this._onScroll, { passive: true });
+    window.addEventListener("resize", this._onScroll);
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener("keydown", this._onDocKey);
+    document.removeEventListener("pointerdown", this._onDocDown);
+    window.removeEventListener("scroll", this._onScroll);
+    window.removeEventListener("resize", this._onScroll);
+  }
+
+  _fill(entry) {
+    const about = entry.about;
+    const rows = ABOUT_ROWS.filter((row) => about[row.key])
+      .map(
+        (row) => `
+        <div class="guma-about-row">
+          <span class="guma-about-row-icon">${_aboutSvg(row.icon, 14)}</span>
+          <div class="min-w-0">
+            <p class="guma-about-label">${row.label}</p>
+            <p class="guma-about-text">${_aboutEsc(about[row.key])}</p>
+          </div>
+        </div>`,
+      )
+      .join("");
+    const items = (about.contains || []).map((item) => `<li>${_aboutEsc(item)}</li>`).join("");
+    this.innerHTML = `
+      <p class="guma-about-title">${_aboutEsc(entry.title)}</p>
+      ${rows}
+      ${items ? `<p class="guma-about-label mt-3">Co zawiera</p><ul class="guma-about-list">${items}</ul>` : ""}`;
+  }
+
+  // Below the "?" when it fits, else above; centred on it and clamped to the
+  // viewport. Too tall for either side, it pins to the top and scrolls.
+  _place(anchor) {
+    const r = anchor.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    this.style.maxHeight = `${vh - 2 * ABOUT_EDGE}px`;
+    const w = this.offsetWidth;
+    const h = this.offsetHeight;
+    const left = Math.min(Math.max(ABOUT_EDGE, r.left + r.width / 2 - w / 2), vw - ABOUT_EDGE - w);
+    let top = r.bottom + ABOUT_GAP;
+    if (top + h > vh - ABOUT_EDGE) top = r.top - ABOUT_GAP - h;
+    if (top < ABOUT_EDGE) top = ABOUT_EDGE;
+    this.style.left = `${Math.max(ABOUT_EDGE, left)}px`;
+    this.style.top = `${top}px`;
+  }
+
+  /**
+   * Shows the hint for one tool next to its "?" button.
+   * @param {Object} entry GUMA_SEARCH_INDEX entry with an `about` field
+   * @param {HTMLElement} anchor the "?" button
+   */
+  show(entry, anchor) {
+    clearTimeout(this._timer);
+    if (this._anchor === anchor) return;
+    this._anchor?.removeAttribute("aria-describedby");
+    this._anchor = anchor;
+    this._fill(entry);
+    this.scrollTop = 0;
+    this._place(anchor);
+    // Again once the frame is laid out: a class seen for the first time is
+    // only compiled by the Tailwind CDN after this call returns.
+    requestAnimationFrame(() => this._anchor === anchor && this._place(anchor));
+    anchor.setAttribute("aria-describedby", this.id);
+    this.classList.add("is-open");
+  }
+
+  hide() {
+    clearTimeout(this._timer);
+    this._anchor?.removeAttribute("aria-describedby");
+    this._anchor = null;
+    this.classList.remove("is-open");
+  }
+
+  hideSoon() {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => this.hide(), ABOUT_HIDE_DELAY);
+  }
+}
+customElements.define("guma-about", GumaAboutHint);
+
+// The one shared hint. Mounted with the buttons and filled once while still
+// hidden, so the Tailwind CDN has compiled its classes before the first
+// hover measures it (same trick as the search palette).
+function _aboutHint() {
+  let hint = document.querySelector("guma-about");
+  if (!hint) {
+    hint = document.createElement("guma-about");
+    document.body.appendChild(hint);
+  }
+  return hint;
+}
+
+/**
+ * The "?" trigger. On a tile it sits inside the tile's link, so a click on it
+ * must not reach the link and navigate away.
+ * @param {Object} entry index entry with an `about` field
+ * @param {string} variant "tile" (index card corner) or "title" (next to h1)
+ */
+function _aboutButton(entry, variant) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `guma-about-btn guma-about-btn-${variant}`;
+  btn.setAttribute("aria-label", `O narzędziu: ${entry.title}`);
+  btn.textContent = "?";
+
+  let showTimer = 0;
+  btn.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(showTimer);
+    showTimer = setTimeout(() => _aboutHint().show(entry, btn), ABOUT_SHOW_DELAY);
+  });
+  btn.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(showTimer);
+    document.querySelector("guma-about")?.hideSoon();
+  });
+  btn.addEventListener("focus", () => {
+    if (btn.matches(":focus-visible")) _aboutHint().show(entry, btn);
+  });
+  btn.addEventListener("blur", () => document.querySelector("guma-about")?.hideSoon());
+  // Touch has no hover, so a tap opens it; with a mouse it is already open.
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    clearTimeout(showTimer);
+    _aboutHint().show(entry, btn);
+  });
+  return btn;
+}
+
+// Index tiles find their entry by data-generator-key (= entry id); a tool
+// page finds its own by file name, and gets the "?" after its h1 title.
+(function wireAboutButtons() {
+  const entries = (window.GUMA_SEARCH_INDEX || []).filter((entry) => entry.about);
+  if (!entries.length) return;
+
+  document.querySelectorAll(".guma-card[data-generator-key]").forEach((tile) => {
+    const entry = entries.find((e) => e.id === tile.dataset.generatorKey);
+    if (entry) tile.appendChild(_aboutButton(entry, "tile"));
+  });
+
+  const current = window.location.pathname.split("/").pop() || "index.html";
+  const own = entries.find((e) => e.url === current);
+  const title = document.querySelector("h1.guma-page-title");
+  if (own && title) title.appendChild(_aboutButton(own, "title"));
+
+  if (document.querySelector(".guma-about-btn")) _aboutHint()._fill(own || entries[0]);
+})();
 
 // ── Service worker (PWA install + offline) ────────────────────
 // Every page loads this file, so the worker is registered app-wide.

@@ -7,7 +7,7 @@ const BC_CUSTOM = {
   emailDomain: "",
 };
 
-const BC_FACTION_ORDER = ["lspd", "lssd", "bcso", "sahp", "lscofd", "lsfd"];
+const BC_FACTION_ORDER = ["lspd", "lssd", "bcso", "sahp", "sadcr", "lscofd", "lsfd"];
 
 // ── State ────────────────────────────────────────────────────────────────
 let bcCurrentFaction = "lspd";
@@ -114,7 +114,7 @@ function bcInit() {
   keys.forEach((key) => {
     const f = bcGetBaseFaction(key);
     if (!f) return;
-    const iconSrc = f.icon || "assets/card_256.png";
+    const iconSrc = f.icon || "assets/business_card.svg";
     const label = f.short || key.toUpperCase();
 
     const btn = document.createElement("button");

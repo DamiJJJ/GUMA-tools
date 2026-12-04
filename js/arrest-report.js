@@ -424,6 +424,9 @@ function drawForm() {
     y,
     24,
   );
+  // The Internal Affairs stamp (easter egg) is centred on this line, across
+  // the arrestee block it is about.
+  const stampY = y;
 
   // ── Location of occurrence ────────────────────────────────────────────────
   y = row(
@@ -452,6 +455,17 @@ function drawForm() {
 
   // ── Arresting officers ────────────────────────────────────────────────────
   y = drawOfficers(ctx, officers, y);
+
+  // ── Easter egg: the officer arrested themselves ───────────────────────────
+  // Drawn last, over the print, and with no hitbox: the fields under the
+  // stamp stay editable. A hand presses it on when it first appears
+  // (js/stamp-press.js).
+  const ia = window.GumaIaEgg;
+  const iaHit = !!ia?.check(arRawVal("arrestee_name"), officers.map((o) => o.name));
+  const iaAt = { ctx, x: DOC_W / 2 + 40, y: stampY, ...ia?.face, redraw: drawForm };
+  if (window.GumaStampPress?.gate("ia", iaHit && "ia", iaAt) ?? iaHit) {
+    ia.drawStamp(ctx, iaAt.x, iaAt.y);
+  }
 
   window.GumaCanvasEdit?.end();
 }

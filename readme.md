@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Document & card generators for FiveM roleplay.</b><br />
-  Fill in a form, get a realistic PNG - for LSPD, LSSD, BCSO, SAHP, LSFD and LSCoFD.
+  Fill in a form, get a realistic PNG - for LSPD, LSSD, BCSO, SAHP, SADCR, LSFD and LSCoFD.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/generators-16-e8b84a?style=flat-square" alt="16 generators" />
+  <img src="https://img.shields.io/badge/generators-17-e8b84a?style=flat-square" alt="17 generators" />
   <img src="https://img.shields.io/badge/build-none-0a0a72?style=flat-square" alt="No build step" />
   <img src="https://img.shields.io/badge/vanilla-JS-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="Vanilla JS" />
   <img src="https://img.shields.io/badge/Tailwind-CSS-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
@@ -35,7 +35,7 @@
     <td align="center" width="25%">
       <a href="https://damijjj.github.io/GUMA-tools/officer_generator.html"><img src="assets/readme/officer_generator.jpg" alt="Officer Card" /></a><br />
       <b><a href="https://damijjj.github.io/GUMA-tools/officer_generator.html">Officer Card</a></b><br />
-      <sub>LSPD / LSSD / BCSO / SAHP</sub>
+      <sub>LSPD / LSSD / BCSO / SAHP / SADCR</sub>
     </td>
     <td align="center" width="25%">
       <a href="https://damijjj.github.io/GUMA-tools/firefighter_generator.html"><img src="assets/readme/firefighter_generator.jpg" alt="Firefighter Card" /></a><br />
@@ -109,10 +109,17 @@
       <sub>Wanted, BOLO, missing</sub>
     </td>
     <td align="center" width="25%">
+      <a href="https://damijjj.github.io/GUMA-tools/bolo_status_board.html"><img src="assets/readme/bolo_status_board.jpg" alt="BOLO Status Board" /></a><br />
+      <b><a href="https://damijjj.github.io/GUMA-tools/bolo_status_board.html">BOLO Status Board</a></b><br />
+      <sub>Roll call lookout board</sub>
+    </td>
+    <td align="center" width="25%">
       <a href="https://damijjj.github.io/GUMA-tools/bodycam_overlay.html"><img src="assets/readme/bodycam_overlay.jpg" alt="Bodycam Overlay" /></a><br />
       <b><a href="https://damijjj.github.io/GUMA-tools/bodycam_overlay.html">Bodycam Overlay</a></b><br />
       <sub>HUD on your screenshot</sub>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="25%">
       <a href="https://damijjj.github.io/GUMA-tools/character_description.html"><img src="assets/readme/character_description.jpg" alt="Character Description" /></a><br />
       <b><a href="https://damijjj.github.io/GUMA-tools/character_description.html">Character Description</a></b><br />
@@ -136,6 +143,14 @@ No build step - open `index.html` in a browser or serve the folder from any stat
 ## Credits
 
 3D mannequin: _"Male base"_ by Arthur Migranoff, [poly.pizza](https://poly.pizza/m/eWGDnQ0jzmH), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+## License
+
+**Copyright (c) 2026 Dami. All rights reserved.**
+
+GUMA Tools is proprietary software, **not open source**. The code is public only so the site can run on GitHub Pages - that does not give you permission to copy, modify, re-host or redistribute it. You are free to use the [website](https://damijjj.github.io/GUMA-tools/) and share the images you create with it.
+
+Want to use part of the project? Ask on [Discord](https://discord.gg/gzQC2kUFbQ). Full terms and third-party licenses: [LICENSE](LICENSE).
 
 ---
 

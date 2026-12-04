@@ -1261,73 +1261,65 @@
         backdrop-filter: grayscale(1) blur(3px) brightness(0.45);
         -webkit-backdrop-filter: grayscale(1) blur(3px) brightness(0.45);
       }
-      /* Fixed-height arena so the skid mark and smoke can be anchored to the
-         tire's centre without depending on viewport height. */
+      /* Fixed-height arena; the tire sits at its centre. Ground, rubber mark,
+         heat and smoke hang off the contact patch line - centre + the tire
+         radius (96px, 144px from md) - and js/easter-egg.js moves them along x. */
       .guma-egg-arena {
         @apply pointer-events-none relative flex h-[220px] w-full items-center justify-center md:h-[300px];
       }
       .guma-egg-track {
-        @apply relative animate-guma-egg-drive;
+        @apply relative;
+        transform-origin: 50% 100%;
+        will-change: transform;
       }
-      /* Square because the icon's viewBox is - w-auto on an inline SVG is not
-         reliable enough to hang the skid mark's offset off. */
-      /* The icon's outline is near-black navy, which vanishes against the dimmed
-         backdrop, so the tire needs a warm rim light to read at all. It doubles
-         as heat coming off the rubber. */
       .guma-egg-tire {
-        @apply h-48 w-48 animate-guma-egg-shake md:h-72 md:w-72;
-        filter: drop-shadow(0 0 18px rgba(240, 192, 64, 0.38)) drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+        @apply block h-48 w-48 md:h-72 md:w-72;
+        filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(240, 192, 64, 0.16));
       }
-      /* Grows leftwards from under the tire - hence the right-edge origin.
-         A plain black skid disappears against the dimmed backdrop, so the
-         trail runs hot near the tire and cools into soot further out. */
+      /* A strip of lit asphalt so the tire has something to stand on; fades
+         out at both ends instead of stopping at the viewport edge. */
+      .guma-egg-ground {
+        @apply absolute inset-x-0 top-1/2 mt-[96px] h-16 md:mt-[144px] md:h-20 animate-guma-fade-in;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 85%);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      }
+      /* Rubber laid down on the asphalt: left edge and width set per frame. */
       .guma-egg-skid {
-        @apply absolute right-1/2 top-1/2 h-[14px] w-[62vw] animate-guma-egg-skid;
-        transform-origin: right center;
+        @apply absolute left-1/2 top-1/2 mt-[91px] h-[10px] md:mt-[137px] md:h-[14px];
+        width: 0;
+        opacity: 0;
         border-radius: 999px;
-        margin-top: 88px;
-        background: linear-gradient(
-          90deg,
-          rgba(255, 140, 50, 0) 0%,
-          rgba(120, 92, 80, 0.45) 38%,
-          rgba(60, 48, 48, 0.9) 74%,
-          rgba(255, 150, 60, 0.85) 100%
-        );
-        box-shadow: 0 0 22px rgba(255, 140, 50, 0.3);
+        background: linear-gradient(90deg, rgba(6, 6, 10, 0.15), rgba(6, 6, 10, 0.95) 22%, rgba(6, 6, 10, 0.95));
+        box-shadow: 0 0 12px rgba(255, 120, 40, 0.22);
         filter: blur(1px);
       }
-      @media (min-width: 768px) {
-        .guma-egg-skid {
-          margin-top: 124px;
-        }
-      }
-      /* Zero-sized anchor sitting on the contact patch, matching the skid's
-         offsets - hung off the arena centre instead, the fixed px puff offsets
-         drifted off the tire at the smaller mobile size. Each puff is placed
-         relative to it with inline left/top set in JS. */
-      .guma-egg-smoke-wrap {
-        @apply absolute left-1/2 top-1/2 h-0 w-0;
-        margin-top: 88px;
-        transition: opacity 0.5s ease;
-      }
-      @media (min-width: 768px) {
-        .guma-egg-smoke-wrap {
-          margin-top: 124px;
-        }
-      }
-      .guma-egg-smoke-wrap.is-done {
+      /* Friction heat under the spinning tire. */
+      .guma-egg-heat {
+        @apply absolute left-1/2 top-1/2 -ml-[130px] mt-[66px] h-[60px] w-[260px]
+               md:-ml-[190px] md:mt-[104px] md:h-[80px] md:w-[380px];
         opacity: 0;
+        background: radial-gradient(ellipse at 50% 50%, rgba(255, 160, 70, 0.8), rgba(240, 100, 30, 0.3) 42%, transparent 70%);
+        mix-blend-mode: screen;
+        filter: blur(4px);
       }
-      /* Burnt rubber, so a dark sooty grey - white read as steam. The alpha is
-         raised as the grey drops: against this backdrop the two cancel out, and
-         darkening the colour alone would just fade the plume away. */
+      /* Zero-sized anchor on the contact patch; puffs are spawned into it by
+         JS and animated with the Web Animations API. */
+      .guma-egg-smoke-wrap {
+        @apply absolute left-1/2 top-1/2 mt-[96px] h-0 w-0 md:mt-[144px];
+      }
+      /* Burnout smoke is a pale, dense grey - lighter than soot, heavier than
+         steam. */
       .guma-egg-smoke {
-        @apply absolute rounded-full animate-guma-egg-smoke;
-        background: radial-gradient(circle at 50% 50%, rgba(132, 132, 142, 0.78), rgba(86, 86, 98, 0.3) 55%, transparent 72%);
+        @apply absolute rounded-full;
+        opacity: 0;
+        will-change: transform, opacity;
+        background: radial-gradient(circle at 50% 50%, rgba(206, 206, 216, 0.72), rgba(160, 160, 174, 0.3) 52%, transparent 70%);
       }
       .guma-egg-caption {
-        @apply relative mt-6 flex flex-col items-center gap-2 px-6 text-center animate-guma-egg-pop;
-        animation-delay: 0.45s;
+        @apply relative mt-10 flex flex-col items-center gap-2 px-6 text-center animate-guma-egg-pop;
+        animation-delay: 0.95s;
       }
       .guma-egg-title {
         @apply text-4xl font-black uppercase tracking-[0.16em] md:text-6xl;
@@ -1339,22 +1331,615 @@
       .guma-egg-sub {
         @apply text-[11px] font-semibold uppercase tracking-[0.3em] text-white/70 md:text-sm;
       }
-      /* Motion is the whole point here, so reduced motion keeps the scene but
-         drops the movement: the tire simply sits centred while the caption shows. */
+      /* Reduced motion: js/easter-egg.js poses the tire still at the centre
+         and spawns no smoke; only the CSS entrances are left to stop here. */
       @media (prefers-reduced-motion: reduce) {
-        .guma-egg-track,
-        .guma-egg-tire,
-        .guma-egg-smoke,
-        .guma-egg-skid,
+        .guma-egg-ground,
         .guma-egg-caption,
         .guma-egg-trigger.is-poked {
           animation: none !important;
         }
-        .guma-egg-skid {
-          opacity: 0.85;
+      }
+
+      /* ─── Easter egg: lightbar ─── */
+      /* A click-through layer over the viewport (js/lightbar-egg.js). Each
+         side edge holds three lamps - blue on top, red in the middle, white
+         at the bottom. A lamp is a full-screen layer painting one soft
+         ellipse anchored on its edge; the ellipses overlap, so lamps lit
+         together melt into one gradient. JS switches each lamp's opacity
+         (the flash patterns); .is-on fades the whole stage in. Nothing
+         reaches the top or bottom edge away from the sides. */
+      .guma-lightbar {
+        @apply pointer-events-none fixed inset-0 z-[90] opacity-0;
+        transition: opacity 0.4s ease;
+      }
+      .guma-lightbar.is-on {
+        @apply opacity-100;
+      }
+      /* --lamp: colour as "r, g, b"; --x / --y: ellipse centre. */
+      .guma-lightbar-lamp {
+        @apply absolute inset-0 opacity-0;
+        will-change: opacity;
+        background: radial-gradient(
+          20vmin 34vh at var(--x) var(--y),
+          rgba(var(--lamp), 0.95),
+          rgba(var(--lamp), 0.55) 30%,
+          rgba(var(--lamp), 0.18) 62%,
+          transparent
+        );
+      }
+      /* Additive on the dark page, so overlapping lamps brighten like light. */
+      html.dark .guma-lightbar-lamp {
+        mix-blend-mode: screen;
+      }
+      .guma-lightbar-lamp.is-left {
+        --x: 0%;
+      }
+      .guma-lightbar-lamp.is-right {
+        --x: 100%;
+      }
+      .guma-lightbar-blue {
+        --y: 14%;
+        --lamp: 40, 95, 255;
+      }
+      .guma-lightbar-red {
+        --y: 50%;
+        --lamp: 255, 30, 45;
+      }
+      /* Plain white vanishes on the light theme's pale page, so there the
+         white lamp is a cold sky-blue glow around a white core. */
+      .guma-lightbar-white {
+        --y: 86%;
+        --lamp: 150, 200, 255;
+        background: radial-gradient(
+          20vmin 34vh at var(--x) var(--y),
+          #fff,
+          rgba(var(--lamp), 0.9) 12%,
+          rgba(var(--lamp), 0.45) 35%,
+          rgba(var(--lamp), 0.12) 62%,
+          transparent
+        );
+      }
+      /* The dark theme's navy page swallows a deep blue - go lighter. */
+      html.dark .guma-lightbar-blue {
+        --lamp: 90, 150, 255;
+      }
+      html.dark .guma-lightbar-white {
+        --lamp: 255, 255, 255;
+      }
+
+      /* ─── Easter egg: donut rain ─── */
+      /* A click-through layer over the viewport (js/donut-egg.js), above the
+         command palette so the shower shows while it is open. Every donut is
+         a clone of a hidden template img; JS sizes it and moves it with the
+         Web Animations API, then removes it once it has fallen out. */
+      .guma-donut-rain {
+        @apply pointer-events-none fixed inset-0 z-[90] overflow-hidden;
+      }
+      .guma-donut {
+        @apply absolute left-0 top-0 select-none drop-shadow-lg;
+        will-change: transform, opacity;
+      }
+
+      /* ─── Season: Christmas ─── */
+      /* js/season-christmas.js, only while the season is on. The snow is a
+         canvas behind the header bar (-z-10 inside the sticky header's
+         stacking context: over its background, under the nav); JS sets its
+         height to the bar's and picks the flake colour per theme. The
+         present is a button laid over the bar; JS moves it with transforms.
+         Its lid and box share their unwrap animation with the locker
+         exhibit (data-fx="unwrap"). */
+      .guma-snow {
+        @apply pointer-events-none absolute left-0 top-0 -z-10 w-full;
+      }
+      .guma-gift {
+        @apply absolute left-0 top-0 z-10 h-[26px] w-[26px] cursor-pointer rounded-md border-0 bg-transparent p-0
+               text-guma-l-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guma-l-gold
+               dark:text-guma-text dark:focus-visible:ring-guma-gold;
+        will-change: transform, opacity;
+      }
+      .guma-gift > svg {
+        @apply block h-full w-full drop-shadow-md;
+      }
+      .guma-gift-lid,
+      .guma-gift-box {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      .guma-gift.is-opened .guma-gift-lid,
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="unwrap"] .guma-gift-lid {
+        @apply animate-guma-gift-lid;
+      }
+      .guma-gift.is-opened .guma-gift-box,
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="unwrap"] .guma-gift-box {
+        @apply animate-guma-gift-box;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .guma-gift-lid,
+        .guma-gift-box {
+          animation: none !important;
         }
-        .guma-egg-smoke {
-          opacity: 0.4;
+      }
+
+      /* ─── Stamp press ─── */
+      /* A click-through layer over the viewport (js/stamp-press.js): a hand
+         reaches in and slams a rubber stamp onto the document preview. Under
+         the sticky header (z-30) and every dialog, so the arm passes behind
+         them. Each rig is laid out around the imprint centre (its 0,0); JS
+         sizes and places the parts inline and poses them every frame. The
+         stamp and the hand are objects over the paper, so their colours are
+         the same in both themes. */
+      .guma-press-stage {
+        @apply pointer-events-none fixed inset-0 z-20 overflow-hidden;
+      }
+      .guma-press-rig {
+        @apply absolute left-0 top-0;
+        will-change: transform;
+      }
+      .guma-press-tool {
+        @apply absolute left-0 top-0;
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+      .guma-press-art,
+      .guma-press-burst {
+        @apply absolute block overflow-visible;
+      }
+      .guma-press-burst {
+        @apply opacity-0;
+        transform-origin: center;
+      }
+      .guma-press-burst-line {
+        fill: none;
+        stroke: #475569;
+        stroke-linecap: round;
+      }
+      .guma-press-shadow {
+        @apply absolute bg-slate-950;
+        transform-origin: center;
+        will-change: transform, opacity;
+      }
+      .guma-press-line {
+        stroke: #2b1a12;
+        stroke-linejoin: round;
+      }
+      .guma-press-wood {
+        fill: #c98d55;
+      }
+      .guma-press-wood-side {
+        fill: #95602f;
+      }
+      .guma-press-wood-hi {
+        fill: #efc795;
+      }
+      .guma-press-ink {
+        fill: #c8102e;
+      }
+      .guma-press-label {
+        fill: #f4ecd8;
+      }
+      .guma-press-label-rule {
+        fill: none;
+        stroke: #c8102e;
+      }
+      .guma-press-skin {
+        fill: #e3aa83;
+      }
+      .guma-press-sleeve {
+        fill: #1f355d;
+      }
+      .guma-press-sleeve-hi {
+        fill: none;
+        stroke: #36578f;
+        stroke-linecap: round;
+      }
+      .guma-press-cuff {
+        fill: #152647;
+      }
+      .guma-press-button {
+        fill: #d8b65f;
+      }
+
+      /* ─── Evidence Locker (about.html) + evidence toast ─── */
+      /* Trigger: the bare cabinet next to the disclaimer, a touch faded
+         until it is hovered. */
+      .guma-locker-trigger {
+        @apply inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg p-1 opacity-80 transition
+               hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2
+               focus-visible:ring-guma-l-gold dark:focus-visible:ring-guma-gold;
+      }
+      .guma-locker-cabinet {
+        @apply block h-11 w-11 overflow-visible;
+      }
+      /* Painted steel, two shades per theme. The compartments stay dark in
+         both themes, so the white shield behind the door reads either way. */
+      .guma-locker-body {
+        fill: #8592ab;
+      }
+      .guma-locker-plinth {
+        fill: #66728c;
+      }
+      .guma-locker-inside {
+        fill: #1b2238;
+      }
+      .guma-locker-door-face {
+        fill: #bac5d7;
+      }
+      .guma-locker-door-edge {
+        fill: #a2aec4;
+      }
+      .guma-locker-vent {
+        stroke: #66728c;
+      }
+      .guma-locker-handle {
+        fill: #f4f7fc;
+      }
+      html.dark .guma-locker-body {
+        fill: #34456d;
+      }
+      html.dark .guma-locker-plinth {
+        fill: #25335a;
+      }
+      html.dark .guma-locker-inside {
+        fill: #060a1c;
+      }
+      html.dark .guma-locker-door-face {
+        fill: #4c5f8d;
+      }
+      html.dark .guma-locker-door-edge {
+        fill: #405281;
+      }
+      html.dark .guma-locker-vent {
+        stroke: #27355d;
+      }
+      html.dark .guma-locker-handle {
+        fill: #cfd8ea;
+      }
+      /* The right door is hinged on its right edge and swings outward: a
+         negative scaleX folds it past the hinge, out beside the cabinet,
+         the 2D look of a door opened past 90deg (SVG parts get no 3D
+         perspective). */
+      .guma-locker-door {
+        transform-box: fill-box;
+        transform-origin: right center;
+        transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .guma-locker-trigger:hover .guma-locker-door,
+      .guma-locker-trigger:focus-visible .guma-locker-door,
+      .guma-locker-cabinet.is-open .guma-locker-door {
+        transform: scaleX(-0.4);
+      }
+      /* Vents and handle sit on the outer face only, so they drop out the
+         moment the door turns edge-on (0.09s into the swing, 0.03s on the
+         way back) and the bare inner face shows. */
+      .guma-locker-door .guma-locker-door-outer {
+        transition: opacity 0s 0.03s;
+      }
+      .guma-locker-trigger:hover .guma-locker-door .guma-locker-door-outer,
+      .guma-locker-trigger:focus-visible .guma-locker-door .guma-locker-door-outer,
+      .guma-locker-cabinet.is-open .guma-locker-door .guma-locker-door-outer {
+        opacity: 0;
+        transition-delay: 0.09s;
+      }
+      /* Swung out, the door turns away from the light - a darker inner face
+         also sets it apart from the cabinet body it overlaps. The fill
+         steps at the same edge-on moment as the outer face; the closed
+         door has no fill transition at all, so on a theme switch it
+         recolours in the same frame as the left door and the body. */
+      .guma-locker-trigger:hover .guma-locker-door .guma-locker-door-face,
+      .guma-locker-trigger:focus-visible .guma-locker-door .guma-locker-door-face,
+      .guma-locker-cabinet.is-open .guma-locker-door .guma-locker-door-face {
+        fill: #6e7a94;
+        transition: fill 0s 0.09s;
+      }
+      html.dark .guma-locker-trigger:hover .guma-locker-door .guma-locker-door-face,
+      html.dark .guma-locker-trigger:focus-visible .guma-locker-door .guma-locker-door-face,
+      html.dark .guma-locker-cabinet.is-open .guma-locker-door .guma-locker-door-face {
+        fill: #26355d;
+      }
+
+      /* Dialog: display comes from the hidden/flex pair toggled in JS, like
+         the command palette. Above the palette, below the burnout stage.
+         Wide on purpose - the shelf has room for the eggs still to come. */
+      .guma-locker-root {
+        @apply fixed inset-0 z-[85] items-center justify-center p-3 sm:p-5;
+      }
+      .guma-locker-overlay {
+        @apply absolute inset-0 bg-black/60 animate-guma-fade-in;
+      }
+      .guma-locker-panel {
+        @apply relative flex max-h-[94vh] w-full max-w-6xl flex-col gap-4 overflow-y-auto overflow-x-hidden rounded-2xl border p-5 sm:p-7
+               animate-guma-fade-up
+               border-guma-l-border bg-guma-l-panel shadow-panel-light
+               dark:border-guma-border dark:bg-guma-panel dark:shadow-panel;
+      }
+      /* Wraps on phones, where the CASE CLOSED stamp drops to its own line. */
+      .guma-locker-head {
+        @apply flex flex-wrap items-center gap-x-4 gap-y-3;
+      }
+      .guma-locker-head-icon {
+        @apply shrink-0;
+      }
+      .guma-locker-head-icon .guma-locker-cabinet {
+        @apply h-12 w-12 sm:h-16 sm:w-16;
+      }
+      .guma-locker-head-text {
+        @apply min-w-0 flex-1;
+      }
+      .guma-locker-kicker {
+        @apply text-[10px] font-bold uppercase tracking-[0.14em] text-guma-l-muted dark:text-guma-muted sm:text-[11px] sm:tracking-[0.18em];
+      }
+      .guma-locker-title {
+        @apply text-lg font-black uppercase tracking-[0.1em] text-guma-l-text dark:text-guma-text sm:text-2xl sm:tracking-[0.14em];
+      }
+      .guma-locker-close,
+      .guma-locker-page-btn {
+        @apply inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition
+               border-guma-l-border text-guma-l-muted hover:border-guma-l-gold hover:text-guma-l-gold
+               dark:border-guma-border dark:text-guma-muted dark:hover:border-guma-gold dark:hover:text-guma-gold;
+      }
+      .guma-locker-summary {
+        @apply flex flex-col gap-2;
+      }
+      .guma-locker-summary-row {
+        @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1;
+      }
+      .guma-locker-count {
+        @apply text-xs font-bold uppercase tracking-[0.16em] text-guma-l-gold dark:text-guma-gold sm:text-sm;
+      }
+      .guma-locker-page-label {
+        @apply whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.16em] text-guma-l-muted dark:text-guma-muted;
+      }
+      /* Pager: arrows either side of "Page 1 / 2". Hidden while everything
+         fits one page. */
+      .guma-locker-pager {
+        @apply flex items-center gap-2;
+      }
+      .guma-locker-page-btn {
+        @apply h-7 w-7 disabled:cursor-default disabled:opacity-35
+               disabled:hover:border-guma-l-border disabled:hover:text-guma-l-muted
+               dark:disabled:hover:border-guma-border dark:disabled:hover:text-guma-muted;
+      }
+      .guma-locker-page-label {
+        @apply min-w-[5.5rem] text-center tabular-nums;
+      }
+      .guma-locker-progress {
+        @apply h-2 w-full overflow-hidden rounded-full bg-guma-l-panel-2 dark:bg-guma-panel-2;
+      }
+      .guma-locker-progress-bar {
+        @apply block h-full rounded-full bg-guma-l-gold dark:bg-guma-gold;
+        transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      /* content-start: a short last page keeps a full page's height
+         (js/evidence-locker.js), without stretching its row to fill it. */
+      .guma-locker-grid {
+        @apply grid content-start grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4;
+      }
+      /* A turned page slides in from the side it came from. */
+      .guma-locker-grid.is-from-right {
+        @apply animate-guma-slide-in-right;
+        animation-duration: 0.35s;
+      }
+      .guma-locker-grid.is-from-left {
+        @apply animate-guma-slide-in-left;
+        animation-duration: 0.35s;
+      }
+      /* Each exhibit is an evidence tag: a punched hole at the top, the
+         exhibit letter, the item and the date it was logged. */
+      .guma-locker-slot {
+        @apply relative flex flex-col items-center gap-1 rounded-xl border px-3 pb-4 pt-6 text-center sm:px-4
+               border-guma-l-gold/30 bg-guma-l-panel-2 dark:border-guma-gold/30 dark:bg-guma-panel-2;
+      }
+      .guma-locker-slot::before {
+        content: "";
+        @apply absolute left-1/2 top-2.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full border
+               border-guma-l-border-2 bg-guma-l-panel dark:border-guma-border-2 dark:bg-guma-panel;
+      }
+      .guma-locker-slot.is-classified {
+        @apply border-dashed border-guma-l-border-2 dark:border-guma-muted/30;
+      }
+      .guma-locker-exhibit {
+        @apply text-[10px] font-bold uppercase tracking-[0.22em] text-guma-l-muted dark:text-guma-muted;
+      }
+      .guma-locker-art {
+        @apply relative flex h-20 w-20 items-center justify-center lg:h-24 lg:w-24;
+      }
+      /* Short phones, where one row of full-size cards does not fit
+         (js/evidence-locker.js sets is-compact). */
+      .guma-locker-panel.is-compact .guma-locker-art {
+        @apply h-14 w-14;
+      }
+      .guma-locker-icon {
+        @apply h-full w-full;
+      }
+      .guma-locker-icon > svg,
+      .guma-locker-icon > img {
+        @apply block h-full w-full object-contain;
+      }
+      /* Outline of the KOD 3 lightbar (also in the toast). */
+      .guma-kod3-icon,
+      .guma-ia-icon,
+      .guma-reward-icon,
+      .guma-bcam-egg-icon,
+      .guma-gift-icon {
+        @apply text-guma-l-text dark:text-guma-text;
+      }
+      /* The stamp across the wanted poster icon, tilted like the hand's
+         block that presses it on hover (the hover only re-inks it). */
+      .guma-reward-stamp {
+        transform: rotate(-6deg);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .guma-locker-slot.is-classified .guma-locker-icon {
+        filter: blur(6px) grayscale(1);
+        opacity: 0.5;
+      }
+      /* Hovering a collected exhibit replays a pocket version of its egg. */
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="band"] {
+        @apply animate-guma-logo-band;
+      }
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="spin"] {
+        @apply animate-spin;
+        animation-duration: 0.6s;
+      }
+      /* Donut: eaten from the right while hovered, and left bitten until
+         the pointer leaves. The mask is the whole icon minus four bites
+         (--guma-bite: a round bite with tooth marks on its rim); each bite
+         layer starts at size 0 and animate-guma-donut-bite
+         (js/tailwind-config.js) flips it on. Bites 1-3 overlap along the
+         right rim (0, -28 and 26 degrees), bite 4 goes deeper, so the cut
+         stays one curve with no loose crumbs. Bite size: 42%. */
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="bite"] {
+        --guma-bite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Ccircle cx='93.0' cy='50.0' r='7'/%3E%3Ccircle cx='87.2' cy='71.5' r='7'/%3E%3Ccircle cx='71.5' cy='87.2' r='7'/%3E%3Ccircle cx='50.0' cy='93.0' r='7'/%3E%3Ccircle cx='28.5' cy='87.2' r='7'/%3E%3Ccircle cx='12.8' cy='71.5' r='7'/%3E%3Ccircle cx='7.0' cy='50.0' r='7'/%3E%3Ccircle cx='12.8' cy='28.5' r='7'/%3E%3Ccircle cx='28.5' cy='12.8' r='7'/%3E%3Ccircle cx='50.0' cy='7.0' r='7'/%3E%3Ccircle cx='71.5' cy='12.8' r='7'/%3E%3Ccircle cx='87.2' cy='28.5' r='7'/%3E%3C/svg%3E");
+        @apply animate-guma-donut-bite;
+        mask-image: linear-gradient(#000, #000), var(--guma-bite), var(--guma-bite), var(--guma-bite), var(--guma-bite);
+        mask-position: 0 0, 136.2% 50%, 123.1% 11.1%, 122.8% 85.5%, 108.6% 50%;
+        mask-size: 100% 100%, 0 0, 0 0, 0 0, 0 0;
+        mask-repeat: no-repeat;
+        mask-composite: subtract, add, add, add, add;
+      }
+      /* KOD 3: the two lenses pulse out of step. */
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="flash"] :is(.guma-kod3-blue, .guma-kod3-red) {
+        @apply animate-pulse;
+        animation-duration: 0.6s;
+      }
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="flash"] .guma-kod3-red {
+        animation-delay: 0.3s;
+      }
+      /* Internal Affairs: the rubber stamp presses a fresh imprint. */
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="stamp"] .guma-ia-tool {
+        @apply animate-guma-ia-press;
+      }
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="stamp"] .guma-ia-ink {
+        @apply animate-guma-ia-ink;
+      }
+      /* Public Enemy / Nobody: a hand slides in from the side and presses
+         the stamp onto the poster again, inking the imprint on contact. The
+         arm comes in from the card's edge: the icon may draw past its box
+         and the card clips it. The hand rests at opacity 0 (an attribute,
+         so it never flashes in before these rules compile). */
+      .guma-locker-slot:has(.guma-reward-icon) {
+        @apply overflow-hidden;
+      }
+      .guma-locker-slot .guma-reward-icon {
+        @apply overflow-visible;
+      }
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="press"] .guma-reward-hand {
+        @apply animate-guma-reward-hand;
+      }
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="press"] .guma-reward-stamp {
+        @apply animate-guma-reward-ink;
+      }
+      /* Bodycam outage: the camera flickers, goes dark, then comes back. */
+      .guma-locker-slot:not(.is-classified):hover .guma-locker-icon[data-fx="outage"] .guma-bcam-egg-live {
+        @apply animate-guma-bcam-egg-dark;
+      }
+      .guma-locker-name {
+        @apply text-sm font-black uppercase tracking-[0.12em] text-guma-l-text dark:text-guma-text sm:text-base;
+      }
+      .guma-locker-slot.is-classified .guma-locker-name {
+        @apply text-guma-l-muted dark:text-guma-muted;
+      }
+      .guma-locker-note {
+        @apply text-xs leading-5 text-guma-l-muted dark:text-guma-muted;
+      }
+      .guma-locker-date {
+        @apply mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-guma-l-gold dark:text-guma-gold;
+      }
+      .guma-locker-foot {
+        @apply text-center text-xs leading-5 text-guma-l-muted dark:text-guma-muted;
+      }
+      /* Rubber stamps: CLASSIFIED over a blurred exhibit, CASE CLOSED on the
+         case file header once every exhibit is in (over the grid it hid the
+         titles; under it, it fell below the fold). */
+      .guma-locker-stamp {
+        @apply pointer-events-none select-none whitespace-nowrap rounded-md font-black uppercase;
+      }
+      .guma-locker-stamp-classified {
+        @apply absolute left-1/2 top-1/2 border-2 px-2 py-0.5 text-[11px] tracking-[0.2em]
+               border-guma-danger-h text-guma-danger-h;
+        transform: translate(-50%, -50%) rotate(-12deg);
+        background: rgba(204, 0, 0, 0.06);
+      }
+      html.dark .guma-locker-stamp-classified {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+        background: rgba(255, 107, 107, 0.08);
+      }
+      .guma-locker-stamp-closed {
+        @apply order-last mx-auto border-4 px-4 py-1 text-lg tracking-[0.22em] animate-guma-stamp-slam
+               sm:order-none sm:mx-0 sm:mr-3 sm:px-5 sm:py-1.5 sm:text-2xl
+               border-guma-l-gold text-guma-l-gold dark:border-guma-gold dark:text-guma-gold;
+        transform: rotate(-6deg);
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+        animation-delay: 0.25s;
+      }
+
+      /* Evidence toast (js/guma-locker.js), on any page. Mounted once and
+         kept in the DOM as the live region; "hidden" means faded out and
+         click-through. Sits above the burnout stage and the dialog. */
+      .guma-toast {
+        @apply pointer-events-none fixed inset-x-4 bottom-4 z-[95] flex justify-center opacity-0
+               sm:inset-x-auto sm:bottom-6 sm:right-6;
+        transform: translateY(16px);
+        transition:
+          opacity 0.3s ease,
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .guma-toast.is-visible {
+        @apply pointer-events-auto opacity-100;
+        transform: translateY(0);
+      }
+      .guma-toast-link {
+        @apply flex w-full max-w-sm items-center gap-3 rounded-2xl border px-4 py-3 no-underline sm:w-auto
+               border-guma-l-gold/40 bg-guma-l-panel text-guma-l-text shadow-panel-light
+               dark:border-guma-gold/40 dark:bg-guma-panel dark:text-guma-text dark:shadow-panel;
+      }
+      .guma-toast.is-closed .guma-toast-link {
+        @apply border-guma-l-gold dark:border-guma-gold;
+      }
+      .guma-toast-icon {
+        @apply h-10 w-10 shrink-0;
+      }
+      .guma-toast-icon > svg,
+      .guma-toast-icon > img {
+        @apply block h-full w-full object-contain;
+      }
+      .guma-toast-body {
+        @apply flex min-w-0 flex-1 flex-col;
+      }
+      .guma-toast-kicker {
+        @apply text-[10px] font-bold uppercase tracking-[0.18em] text-guma-l-gold dark:text-guma-gold;
+      }
+      .guma-toast-title {
+        @apply truncate text-sm font-bold;
+      }
+      .guma-toast-count {
+        @apply shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-black tracking-wider
+               border-guma-l-gold/40 text-guma-l-gold dark:border-guma-gold/40 dark:text-guma-gold;
+      }
+      /* Reduced motion: the door snaps open instead of swinging, nothing
+         slides or slams; plain state changes remain. */
+      @media (prefers-reduced-motion: reduce) {
+        .guma-locker-door,
+        .guma-locker-door .guma-locker-door-face,
+        .guma-locker-door .guma-locker-door-outer,
+        .guma-locker-progress-bar,
+        .guma-toast {
+          transition: none !important;
+        }
+        .guma-toast {
+          transform: none !important;
+        }
+        .guma-locker-overlay,
+        .guma-locker-panel,
+        .guma-locker-grid,
+        .guma-locker-icon,
+        .guma-locker-icon :is(.guma-kod3-blue, .guma-kod3-red, .guma-ia-tool, .guma-ia-ink, .guma-reward-stamp, .guma-reward-hand, .guma-bcam-egg-live),
+        .guma-locker-stamp-closed {
+          animation: none !important;
         }
       }
 
@@ -1410,6 +1995,9 @@
       .guma-search-item.is-active {
         @apply bg-guma-l-panel-2 dark:bg-guma-panel-2;
       }
+      .guma-search-item-egg {
+        @apply cursor-pointer;
+      }
       .guma-search-item-soon {
         @apply cursor-not-allowed select-none text-guma-l-muted/60 dark:text-guma-muted/50;
       }
@@ -1446,6 +2034,82 @@
         @apply hidden items-center gap-4 border-t px-4 py-2 text-[11px]
                border-guma-l-border text-guma-l-muted/80
                dark:border-guma-border dark:text-guma-muted/70 sm:flex;
+      }
+
+      /* ─── Field glossary hint (js/guma-glossary.js) ─── */
+      /* One line under the field being filled in. Placed by JS (fixed
+         left/top), above the WYSIWYG editor, below every modal (z-60+).
+         Never takes the pointer, so it cannot block a click on the row
+         beneath it. */
+      .guma-term-hint {
+        @apply pointer-events-none invisible fixed z-[55] max-w-[20rem] rounded-lg border px-2.5 py-1.5
+               text-xs leading-5 opacity-0 shadow-panel-light transition-opacity duration-150
+               border-guma-l-gold/60 bg-guma-l-panel text-guma-l-text
+               dark:border-guma-gold/50 dark:bg-guma-panel dark:text-guma-text dark:shadow-panel;
+      }
+      .guma-term-hint.is-open {
+        @apply visible opacity-100;
+      }
+
+      /* ─── About this tool ("?" hint, <guma-about>) ─── */
+      /* The "?" trigger. Muted until hovered, so seventeen of them on the
+         index do not compete with the tile titles. */
+      .guma-about-btn {
+        @apply inline-flex shrink-0 items-center justify-center rounded-full border font-sans font-black
+               leading-none tracking-normal transition cursor-help
+               border-guma-l-border-2 bg-guma-l-panel text-guma-l-muted
+               hover:border-guma-l-gold hover:text-guma-l-gold
+               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guma-l-gold
+               dark:border-guma-border-2 dark:bg-guma-panel dark:text-guma-muted
+               dark:hover:border-guma-gold dark:hover:text-guma-gold dark:focus-visible:ring-guma-gold;
+      }
+      /* Bottom-right of the tile: the top-right corner belongs to the
+         Hot / Popular pill, and the bottom row is kept free for the status
+         pill on the left (see .guma-card > div::after). */
+      .guma-about-btn-tile {
+        @apply absolute bottom-5 right-5 z-10 h-7 w-7 text-sm;
+      }
+      .guma-about-btn-title {
+        @apply relative -top-0.5 ml-3 h-7 w-7 align-middle text-sm md:h-8 md:w-8 md:text-base;
+      }
+
+      /* Placed by JS (fixed left/top next to the "?"). Above the export
+         preview (z-60), below the search palette (z-80). */
+      .guma-about-hint {
+        @apply invisible fixed z-[70] w-[24rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border p-4
+               text-left normal-case tracking-normal opacity-0 transition-opacity duration-150
+               border-guma-l-border bg-guma-l-panel text-guma-l-text shadow-panel-light
+               dark:border-guma-border dark:bg-guma-panel dark:text-guma-text dark:shadow-panel;
+      }
+      .guma-about-hint.is-open {
+        @apply visible opacity-100;
+      }
+      .guma-about-title {
+        @apply mb-3 border-b pb-2 text-xs font-black uppercase tracking-[0.14em]
+               border-guma-l-border text-guma-l-gold
+               dark:border-guma-border dark:text-guma-gold;
+      }
+      .guma-about-row {
+        @apply flex gap-2.5;
+      }
+      .guma-about-row + .guma-about-row {
+        @apply mt-2.5;
+      }
+      .guma-about-row-icon {
+        @apply mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border
+               border-guma-l-border bg-guma-l-panel-2 text-guma-l-gold
+               dark:border-guma-border dark:bg-guma-panel-2 dark:text-guma-gold;
+      }
+      .guma-about-label {
+        @apply text-[10px] font-bold uppercase tracking-[0.16em] text-guma-l-gold dark:text-guma-gold;
+      }
+      .guma-about-text {
+        @apply text-xs leading-5 text-guma-l-text dark:text-guma-text;
+      }
+      .guma-about-list {
+        @apply mt-1 list-disc space-y-0.5 pl-4 text-xs leading-5
+               text-guma-l-text marker:text-guma-l-gold
+               dark:text-guma-text dark:marker:text-guma-gold;
       }
     }
 

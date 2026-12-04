@@ -6,7 +6,8 @@
     <meta name="author" content="Dami" />
     <title>GUMA Tools</title>
 
-    <link rel="icon" href="assets/logo_short.png" type="image/png" />
+    <link rel="icon" href="assets/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
 
@@ -23,8 +24,7 @@
       <section class="guma-page pt-10 pb-8 md:pt-16 md:pb-12">
         <div class="mx-auto max-w-4xl text-center">
           <div class="guma-page-title flex justify-center">
-            <img src="assets/logo.png" alt="GUMA Tools" class="h-20 md:h-28 w-auto block dark:hidden" />
-            <img src="assets/logo_dark.png" alt="GUMA Tools" class="h-20 md:h-28 w-auto hidden dark:block" />
+            <guma-logo svg-class="h-20 md:h-28 w-auto" class="guma-logo inline-block select-none"></guma-logo>
           </div>
 
           <!-- <p class="mx-auto mt-6 max-w-2xl text-sm leading-7 text-slate-200 md:text-base">
@@ -42,34 +42,34 @@
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <a href="officer_generator.html" data-generator-key="officer" class="guma-card group guma-tile-stagger">
             <div class="guma-badge-wrap">
-              <img src="assets/policeman.png" alt="Officer generator icon" />
+              <img src="assets/policeman.svg" alt="Officer generator icon" />
             </div>
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Officer Card Generator</h3>
-              <p class="guma-card-desc">Generate your own officer card with personal details, faction data and generated preview.</p>
+              <p class="guma-card-desc" lang="pl">Generator karty funkcjonariusza z danymi osobowymi, danymi frakcji, stopniami czy wypłatami.</p>
             </div>
           </a>
 
           <a href="firefighter_generator.html" data-generator-key="firefighter" class="guma-card group guma-tile-stagger">
             <div class="guma-badge-wrap">
-              <img src="assets/firefighter.png" alt="Firefighter generator icon" />
+              <img src="assets/firefighter.svg" alt="Firefighter generator icon" />
             </div>
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Firefighter Card Generator</h3>
-              <p class="guma-card-desc">Generate your own firefighter card with personal details, faction data and generated preview.</p>
+              <p class="guma-card-desc" lang="pl">Generator karty strażaka z danymi osobowymi, danymi frakcji, stopniami czy wypłatami.</p>
             </div>
           </a>
 
           <a href="business_card_generator.html" data-generator-key="business_card" class="guma-card group guma-tile-stagger">
             <div class="guma-badge-wrap">
-              <img src="assets/card_256.png" alt="Business card generator icon" />
+              <img src="assets/business_card.svg" alt="Business card generator icon" />
             </div>
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Business Card Generator</h3>
-              <p class="guma-card-desc">Universal business card generator for LEA, Fire, civilians and business owners.</p>
+              <p class="guma-card-desc" lang="pl">Generator wizytówek dla służb porządkowych, straży, cywilów i właścicieli biznesów.</p>
             </div>
           </a>
 
@@ -80,8 +80,8 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Personnel File Generator</h3>
-              <p class="guma-card-desc">
-                Generate an official-style employee personnel file with commendations, disciplinary records, training history and more.
+              <p class="guma-card-desc" lang="pl">
+                Generator oficjalnych akt osobowych pracownika z wyróżnieniami, karami dyscyplinarnymi, historią szkoleń i nie tylko.
               </p>
             </div>
           </a>
@@ -104,7 +104,7 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Firearm Discharge</h3>
-              <p class="guma-card-desc">Officer-involved firearm discharge investigation generator with structured report workflow.</p>
+              <p class="guma-card-desc" lang="pl">Generator raportu z dochodzenia w sprawie oddania strzału przez funkcjonariusza.</p>
             </div>
           </a>
 
@@ -115,7 +115,7 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Traffic Collision</h3>
-              <p class="guma-card-desc">Report generator for traffic collisions investigations with structured report workflow.</p>
+              <p class="guma-card-desc" lang="pl">Generator raportu z kolizji drogowej.</p>
             </div>
           </a>
 
@@ -126,7 +126,7 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Arrest Report</h3>
-              <p class="guma-card-desc">Report generator for arrest documentation and booking input forms with structured workflow.</p>
+              <p class="guma-card-desc" lang="pl">Generator raportu z zatrzymania i formularzy bookingu.</p>
             </div>
           </a>
 
@@ -137,7 +137,7 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Investigative Report</h3>
-              <p class="guma-card-desc">Two-page investigative report with combined crime, evidence and arrest sections.</p>
+              <p class="guma-card-desc" lang="pl">Generator dwustronicowego raportu z dochodzenia, łączącego sekcje przestępstwa, dowodów i zatrzymania.</p>
             </div>
           </a>
 
@@ -148,7 +148,9 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Probationary Evaluation</h3>
-              <p class="guma-card-desc">Weekly evaluation report for probationary officers, rated by their Field Training Officer.</p>
+              <p class="guma-card-desc" lang="pl">
+                Generator cotygodniowej oceny funkcjonariusza na okresie próbnym, wystawianej przez jego Field Training Officera.
+              </p>
             </div>
           </a>
 
@@ -159,7 +161,9 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Vehicle Pursuit Report</h3>
-              <p class="guma-card-desc">Vehicle pursuit report generator with unit classification reviews and findings receipts.</p>
+              <p class="guma-card-desc" lang="pl">
+                Generator raportu z pościgu z przeglądem klasyfikacji jednostek i potwierdzeniami ustaleń (Findings Receipt).
+              </p>
             </div>
           </a>
 
@@ -170,7 +174,9 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Use of Force Report</h3>
-              <p class="guma-card-desc">Three-page non-categorical use of force report with a front / back body diagram for TASER and beanbag hits.</p>
+              <p class="guma-card-desc" lang="pl">
+                Generator trzystronicowego raportu z niekategorycznego użycia siły z diagramem ciała przód / tył do trafień z TASERA i beanbaga.
+              </p>
             </div>
           </a>
         </div>
@@ -185,7 +191,7 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Pre-Hospital Care Report</h3>
-              <p class="guma-card-desc">Report generator for EMS prehospital care documentation with structured report workflow.</p>
+              <p class="guma-card-desc" lang="pl">Generator raportu z medycznych działań ratowniczych (EMS) przed przyjęciem do szpitala.</p>
             </div>
           </a>
 
@@ -196,7 +202,9 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Fire Code Inspection Report</h3>
-              <p class="guma-card-desc">Official fire code inspection report with a violation checklist, re-inspection date and inspector sign-off.</p>
+              <p class="guma-card-desc" lang="pl">
+                Generator oficjalnego raportu z kontroli przeciwpożarowej z listą naruszeń, terminem ponownej kontroli i podpisem inspektora.
+              </p>
             </div>
           </a>
         </div>
@@ -216,8 +224,22 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Wanted Poster</h3>
-              <p class="guma-card-desc">
-                Wanted, BOLO and missing person posters in a modern bulletin or classic flyer layout, ready for in-game boards and Discord.
+              <p class="guma-card-desc" lang="pl">
+                Generator plakatów Wanted, BOLO i zaginionych osób w układzie biuletynu lub klasycznej ulotki, gotowych na tablice w grze i Discorda.
+              </p>
+            </div>
+          </a>
+
+          <a href="bolo_status_board.html" data-generator-key="bolo" class="guma-card group guma-tile-stagger">
+            <div class="guma-badge-wrap">
+              <img src="assets/bolo.svg" alt="BOLO status board generator icon" />
+            </div>
+
+            <div class="flex flex-1 flex-col">
+              <h3 class="guma-card-title group-hover:text-guma-gold">BOLO Status Board</h3>
+              <p class="guma-card-desc" lang="pl">
+                Generator tablicy BOLO na odprawę z maksymalnie 14 osobami: zdjęcia, SSN, data urodzenia, powód, czerwone oznaczenia i przekreślenie
+                zatrzymanych.
               </p>
             </div>
           </a>
@@ -229,8 +251,8 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Character Description</h3>
-              <p class="guma-card-desc">
-                Write your character's /description with FiveM colour and style codes, preview it live on a character mannequin and copy the game-ready command.
+              <p class="guma-card-desc" lang="pl">
+                Generator /description postaci z kodami kolorów i stylów FiveM, podglądem na żywo na manekinie i gotową komendą do skopiowania.
               </p>
             </div>
           </a>
@@ -251,8 +273,8 @@
 
             <div class="flex flex-1 flex-col">
               <h3 class="guma-card-title group-hover:text-guma-gold">Bodycam Overlay</h3>
-              <p class="guma-card-desc">
-                Stamp a body-worn camera HUD onto a game screenshot: timestamp, agency logo, REC counter and camera-grade image effects.
+              <p class="guma-card-desc" lang="pl">
+                Generator nakładki kamery nasobnej na screena z gry: znacznik czasu, logo agencji, licznik REC i efekty obrazu jak z prawdziwej kamery.
               </p>
             </div>
           </a>
@@ -271,8 +293,16 @@
     </main>
 
     <guma-footer></guma-footer>
+    <script src="js/guma-audio.js"></script>
+    <script src="js/guma-profile.js"></script>
+    <script src="js/guma-locker.js"></script>
+    <script src="js/guma-season.js"></script>
+    <script src="js/lightbar-egg.js"></script>
+    <script src="js/donut-egg.js"></script>
     <script src="js/counters.js"></script>
     <script src="js/search-index.js"></script>
+    <script src="js/guma-glossary.js"></script>
+    <script src="js/logo-sound.js"></script>
     <script src="js/components.js"></script>
     <script src="js/animations.js"></script>
     <script src="js/latest-video.js"></script>

@@ -1240,7 +1240,7 @@ function drawPage1(ctx, oy) {
   wrapLabel(ctx, "USE THIS SECTION IN LIEU OF PROPERTY REPORT IF NO GUN AND NO MORE THAN THREE ITEMS OF EVIDENCE.", MARGIN + 2, y + 7, noteW - 4, 6);
   rowAt(
     ctx,
-    [f("Loc. Evid. Bkd.", "evid_loc", 0.64), f("10.10.00 Given?", "evid_given", 0.36, { center: true, kind: "select" })],
+    [f("Loc. Evid. Bkd.", "evid_loc", 0.64), f("03.04.00 Given?", "evid_given", 0.36, { center: true, kind: "select" })],
     y,
     20,
     MARGIN + noteW,

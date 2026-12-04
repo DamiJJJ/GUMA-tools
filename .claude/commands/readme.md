@@ -36,7 +36,13 @@ the way.
    **bold** feature name, one short clause after it. App-wide features only.
 8. **`## Run locally`** - one line.
 9. **`## Credits`** - one line per third-party asset.
-10. `---` + centred `<sub>` fictional-content disclaimer.
+10. **`## License`** - bold copyright line (`Copyright (c) <year> Dami. All
+    rights reserved.`), one short paragraph saying the project is proprietary,
+    not open source, and public only for GitHub Pages (use the site and share
+    the images freely), and one line pointing to Discord for permission and to
+    `LICENSE` for the full terms. Keep the wording as is; edit it only when the
+    `LICENSE` file changes.
+11. `---` + centred `<sub>` fictional-content disclaimer.
 
 ## Writing rules
 
@@ -96,8 +102,8 @@ thumb() { # thumb <screenshot.png> <full|top>
 # Run from the repo root, e.g.: thumb assets/screenshots/officer_generator.png full
 ```
 
-`full`: officer, firefighter, business card, arrest, bodycam, character
-description. Everything else: `top`.
+`full`: officer, firefighter, business card, arrest, BOLO status board,
+bodycam, character description. Everything else: `top`.
 
 ### Showcase GIF - `assets/showcase.gif`
 
@@ -113,7 +119,7 @@ officer_generator.png|full|Officer Card
 firefighter_generator.png|full|Firefighter Card
 business_card_generator.png|full|Business Card
 wanted_poster.png|full|Wanted Poster
-wanted_poster_classic.png|full|Wanted Poster - Classic Flyer
+bolo_status_board.png|full|BOLO Status Board
 use_of_force_report.png|page:1600|Use of Force Report
 vehicle_pursuit_report.png|page:1584|Vehicle Pursuit Report
 traffic_collision_report.png|full|Traffic Collision Report

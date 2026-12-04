@@ -6,7 +6,7 @@
 ## Project context
 
 GUMA-Tools is a static webapp for generating documents and cards for FiveM
-roleplay (LSPD/LSSD/BCSO/SAHP/LSCoFD/LSFD, etc.). Zero build tooling -
+roleplay (LSPD/LSSD/BCSO/SAHP/SADCR/LSCoFD/LSFD, etc.). Zero build tooling -
 HTML + Tailwind (CDN) + Vanilla JS. Cards/documents are rendered on an
 HTML Canvas and exported to PNG or the clipboard. Hosting: GitHub Pages.
 
@@ -86,7 +86,7 @@ HTML Canvas and exported to PNG or the clipboard. Hosting: GitHub Pages.
   is set in the LA/LAPD/Los Santos universe - use American person names,
   LA/Los Santos street & area names (Vespucci Blvd, Vinewood, Del Perro,
   Mission Row), US date/number formats, and the project's own agencies
-  (LSPD/LSSD/BCSO/SAHP/LSFD/LSCoFD).
+  (LSPD/LSSD/BCSO/SAHP/SADCR/LSFD/LSCoFD).
 
 ## Slash commands
 
@@ -98,7 +98,7 @@ see below for how to run them here.
 | ------------- | ----------------------------------------------------------------------------------------- |
 | `/commit`     | Generates a commit message in the repo style (Conventional-ish: `Feature:`, `Fix:`, `Refactor:`). |
 | `/readme`     | Reviews `readme.md`, proposes minimal patches for new / changed features.                 |
-| `/changelog`  | Produces a user-friendly changelog + a short announcement post for Discord.               |
+| `/changelog`  | Produces a user-friendly changelog + a Discord announcement; optionally (after approval) uploads a GumaBot package with a `/brag-slim` video, posted by the bot once the version is live. |
 | `/styleguide` | Regenerates or updates `STYLEGUIDE.md` from the current code.                              |
 | `/screenshot` | Renders a generator with demo data and updates its showcase PNG in `assets/screenshots/`. |
 

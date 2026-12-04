@@ -128,4 +128,96 @@ Rules for the announcement:
   the CTA - occasional inline emoji is fine, but don't sprinkle.
 - Internal / chore / docs commits don't go into the Discord post at all.
 
-Print both blocks in code fences. **Don't post anywhere automatically.**
+Print both blocks in code fences. **Never post to Discord directly** - the
+announcement goes out through GumaBot (below), and only after the user
+approves the package.
+
+### 3. GumaBot package (optional)
+
+GumaBot (separate repo `../GumaBot`, design in its `docs/ARCHITEKTURA.md`
+§2.4) publishes the announcement by itself once the version is live: every
+5 min it reads `GUMA_VERSION` from the live `js/components.js` on GitHub
+Pages and announces the version whose package waits on the home server. This
+command only prepares and uploads that package - the merge `dev` -> `main`
+decides when it goes out.
+
+After printing both blocks, ask (AskUserQuestion) whether to prepare a GumaBot
+package for vX.Y: **with video** / **without video** / **skip**. Skip = done.
+
+1. **Video (optional).** Run the `/brag-slim` skill on this repo with the
+   release as the angle: the highlight first, then 1-2 other New items, about
+   20 s, in the language of the announcement. Output lands in `brag-output*/`
+   (gitignored). Discord limits bot uploads to 10 MB on a server without
+   boosts, so the package video must be **<= 8 MB**:
+
+   ```bash
+   ffmpeg -y -i brag-output/brag.mp4 -c:v libx264 -preset slow -crf 28 \
+     -vf "scale='min(1280,iw)':-2" -c:a aac -b:a 96k -movflags +faststart \
+     "$PKG/video.mp4"
+   ```
+
+   Skip re-encoding when `brag.mp4` is already <= 8 MB (plain copy). If the
+   result is still over 8 MB, raise `-crf` by 2 and repeat.
+
+2. **Build the package** outside the repo (session scratchpad or
+   `mktemp -d`): `$PKG = <tmp>/guma-release/<version>/` with `release.json`,
+   `icon.png` (+ `video.mp4`). The icon is always a copy of
+   `assets/icon_192.png` from the release branch - production still serves
+   the previous version's logo until the deploy. Fill `release.json` from the
+   Discord announcement, same language:
+
+   ```json
+   {
+     "version": "1.11",
+     "title": "🚀 GUMA Tools v1.11 jest już online!",
+     "url": "https://damijjj.github.io/GUMA-tools/",
+     "highlight": { "name": "Feature name", "text": "The 2-3 highlight sentences." },
+     "sections": [
+       { "name": "✨ Nowości", "items": ["...", "..."] },
+       { "name": "🔧 Ulepszenia", "items": ["..."] },
+       { "name": "🛠 Poprawki błędów", "items": ["..."] }
+     ],
+     "video": "video.mp4",
+     "icon": "icon.png"
+   }
+   ```
+
+   - `version` - exactly `GUMA_VERSION`; the bot rejects a package whose
+     version differs from its folder name.
+   - `title` - the headline without `**` (embed titles don't render markdown).
+   - `highlight.name` - without the `⭐` and markup (the bot adds the star).
+   - `sections` - bullets without the `•`; omit empty categories entirely.
+   - `video` - only when the package has a video; drop the key otherwise.
+   - `icon` - always `"icon.png"` (the embed thumbnail).
+   - Limits: title <= 256 chars, highlight text <= 1500, max 10 sections,
+     the whole embed <= 6000 chars. Check the file with
+     `python3 -m json.tool`.
+
+3. **Approval gate.** Show the final `release.json` in a code fence and the
+   video path with its size and duration so the user can watch it. Then ask
+   (AskUserQuestion): **upload** / **change something** / **cancel**. Never
+   upload without an explicit "upload".
+
+4. **Upload** to the miniPC (ssh alias `minipc`, LAN or Tailscale):
+
+   ```bash
+   V=1.11; DIR=/opt/gumabot/releases
+   ssh minipc "test -d $DIR"   # missing = one-time setup, see GumaBot docs/WDROZENIE.md §6
+   ssh minipc "rm -rf $DIR/.incoming-$V && mkdir $DIR/.incoming-$V"
+   scp "$PKG"/* "minipc:$DIR/.incoming-$V/"
+   ssh minipc "cd $DIR && rm -rf $V && mv .incoming-$V $V && chmod -R a+rX $V"
+   ```
+
+   The bot only reads folders named like a version, so `.incoming-*` is never
+   picked up half-uploaded. Re-uploading a version replaces its package, but
+   a version the bot has already announced is never posted again - tell the
+   user to edit the Discord message instead. If ssh fails, print the commands
+   for the user to run later and stop.
+
+5. **Tell the user what's next:**
+   - `/test gumatools` on Discord shows the exact final message (only to
+     them) - check it before merging,
+   - merge `dev` -> `main`; after the Pages deploy GumaBot posts within
+     about 5-10 min,
+   - until then `/status` lists the version under packages waiting for
+     deployment.
