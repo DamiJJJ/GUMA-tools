@@ -3,8 +3,8 @@
 // Standalone, vanilla, no imports. Exposes window.GumaProfile.
 // One shared object per browser for everything the app remembers
 // about the user across pages: collected easter-egg evidence (see
-// js/guma-locker.js) today, the generated-documents rank counter
-// later. Without localStorage (private mode, blocked storage) the
+// js/guma-locker.js), starred tools (js/guma-favorites.js) today,
+// the generated-documents rank counter later. Without localStorage (private mode, blocked storage) the
 // profile lives in memory for the current page and nothing throws.
 
 "use strict";
@@ -23,7 +23,7 @@ window.GumaProfile = (function () {
 
   // ── Internal: schema ──────────────────────────────────────────
   function _blank() {
-    return { schemaVersion: SCHEMA_VERSION, evidence: {}, lockerClosedAt: null };
+    return { schemaVersion: SCHEMA_VERSION, evidence: {}, lockerClosedAt: null, favorites: [] };
   }
 
   function _clone(profile) {
@@ -42,6 +42,7 @@ window.GumaProfile = (function () {
     const p = profile && typeof profile === "object" && !Array.isArray(profile) ? profile : {};
     if (!p.evidence || typeof p.evidence !== "object" || Array.isArray(p.evidence)) p.evidence = {};
     if (typeof p.lockerClosedAt !== "number") p.lockerClosedAt = null;
+    p.favorites = Array.isArray(p.favorites) ? p.favorites.filter((k) => typeof k === "string") : [];
     p.schemaVersion = SCHEMA_VERSION;
     return p;
   }

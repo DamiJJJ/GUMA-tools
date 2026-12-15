@@ -188,6 +188,12 @@ function _navFlagSlot(link) {
   return slot;
 }
 
+// Tiles in a [data-keep-order] grid (the index Favorites row) get their
+// flags but stay where the user put them.
+function _keepsOrder(tile) {
+  return !!tile.parentElement?.closest("[data-keep-order]");
+}
+
 // Moves a nav link to the front of its category (no-op if already first).
 function _moveToNavGroupStart(link) {
   const first = _navGroupStart(link);
@@ -246,7 +252,7 @@ async function applyHotFlags() {
     if (variant === "icon") _navFlagSlot(el).prepend(flag);
     else el.appendChild(flag);
     if (variant === "icon" && el.matches("a[data-generator-key]")) trendingNav.push({ el, rank });
-    else if (!variant) trendingTiles.push({ el, rank });
+    else if (!variant && !_keepsOrder(el)) trendingTiles.push({ el, rank });
   });
 
   // Prepend worst rank first so the best ends up leftmost in its grid.
@@ -290,7 +296,10 @@ function applyNewFlags(newKeys) {
 
   // Walk backwards so moving each to the front keeps the new ones in their
   // original relative order.
-  tiles.reverse().forEach((tile) => tile.parentElement.prepend(tile));
+  tiles
+    .filter((tile) => !_keepsOrder(tile))
+    .reverse()
+    .forEach((tile) => tile.parentElement.prepend(tile));
   navLinks.reverse().forEach(_moveToNavGroupStart);
   _restripeDropdowns();
 }

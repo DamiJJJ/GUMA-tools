@@ -1,9 +1,9 @@
-const GUMA_VERSION = "2.0";
+const GUMA_VERSION = "2.1";
 
 // Generator keys (data-generator-key) released in the current GUMA_VERSION.
 // Their index tiles get a "New" pill and their nav links a star, and both
 // move to the front of their group - refresh this list with every release.
-const GUMA_NEW_GENERATORS = ["bolo"];
+const GUMA_NEW_GENERATORS = [];
 
 // ── Brand logo ────────────────────────────────────────────────────
 // The horizontal lockup (assets/brand/svg/guma-horizontal.svg) inlined, so one
@@ -2015,16 +2015,23 @@ function _aboutButton(entry, variant) {
   return btn;
 }
 
-// Index tiles find their entry by data-generator-key (= entry id); a tool
-// page finds its own by file name, and gets the "?" after its h1 title.
+/**
+ * Gives an index tile its "?", found by data-generator-key (= entry id).
+ * Also called by js/guma-favorites.js for the copies in the Favorites row.
+ * @param {HTMLElement} tile .guma-card[data-generator-key]
+ */
+function gumaAddTileAbout(tile) {
+  const entry = (window.GUMA_SEARCH_INDEX || []).find((e) => e.about && e.id === tile.dataset.generatorKey);
+  if (entry) tile.appendChild(_aboutButton(entry, "tile"));
+}
+
+// A tool page finds its own entry by file name, and gets the "?" after its
+// h1 title.
 (function wireAboutButtons() {
   const entries = (window.GUMA_SEARCH_INDEX || []).filter((entry) => entry.about);
   if (!entries.length) return;
 
-  document.querySelectorAll(".guma-card[data-generator-key]").forEach((tile) => {
-    const entry = entries.find((e) => e.id === tile.dataset.generatorKey);
-    if (entry) tile.appendChild(_aboutButton(entry, "tile"));
-  });
+  document.querySelectorAll(".guma-card[data-generator-key]").forEach(gumaAddTileAbout);
 
   const current = window.location.pathname.split("/").pop() || "index.html";
   const own = entries.find((e) => e.url === current);

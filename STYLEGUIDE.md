@@ -63,6 +63,7 @@ Generated from the code. Regenerate with `/styleguide`.
     ├── animations.js           # scroll reveal + tile stagger
     ├── counters.js             # Supabase visit/download counters + Hot/Popular flags
     ├── latest-video.js         # GumaLatestVideo - "Latest Video" tile on the index
+    ├── guma-favorites.js       # starred tools - star on index tiles + Favorites row
     ├── factions.js             # FACTIONS dict (LSPD/LSSD/BCSO/SAHP/SADCR/...)
     ├── streets.js              # GTA V street-name pools (LS_STREETS, BLAINE_STREETS)
     ├── roll-call-quotes.js     # ROLL_CALL_QUOTES - closing quotes / sayings (BOLO board)
@@ -164,6 +165,10 @@ before `js/components.js` - see the notes below.)
 - `search-index.js` loads on every page, right before `components.js` (the
   `<guma-search>` palette reads `GUMA_SEARCH_INDEX`), followed directly by
   `guma-glossary.js`, also on every page.
+- `guma-favorites.js` loads on `index.html` only, right after `components.js`
+  (it reuses `gumaAddTileAbout()` for the "?" on its tile copies) and before
+  `animations.js` (so the first copies join the tile stagger). Starred keys
+  live in `GumaProfile` (`profile.favorites`).
 - `guma-profile.js`, `guma-locker.js`, `lightbar-egg.js` then `donut-egg.js`
   load on every page, right before `counters.js`: the header logo, theme
   toggle and search palette eggs collect evidence on any page, and the locker

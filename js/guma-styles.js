@@ -2069,6 +2069,27 @@
       .guma-about-btn-tile {
         @apply absolute bottom-5 right-5 z-10 h-7 w-7 text-sm;
       }
+      /* ─── Favorite star (index tiles, js/guma-favorites.js) ─── */
+      /* Same chip as the "?", just left of it. Gold and filled once the
+         tool is starred. */
+      .guma-fav-btn {
+        @apply absolute bottom-5 right-14 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border
+               transition cursor-pointer
+               border-guma-l-border-2 bg-guma-l-panel text-guma-l-muted
+               hover:border-guma-l-gold hover:text-guma-l-gold
+               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-guma-l-gold
+               dark:border-guma-border-2 dark:bg-guma-panel dark:text-guma-muted
+               dark:hover:border-guma-gold dark:hover:text-guma-gold dark:focus-visible:ring-guma-gold;
+      }
+      .guma-fav-btn svg {
+        @apply h-3.5 w-3.5 fill-none transition;
+      }
+      .guma-fav-btn[aria-pressed="true"] {
+        @apply border-guma-l-gold text-guma-l-gold dark:border-guma-gold dark:text-guma-gold;
+      }
+      .guma-fav-btn[aria-pressed="true"] svg {
+        @apply fill-current;
+      }
       .guma-about-btn-title {
         @apply relative -top-0.5 ml-3 h-7 w-7 align-middle text-sm md:h-8 md:w-8 md:text-base;
       }
